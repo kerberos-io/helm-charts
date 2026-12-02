@@ -428,7 +428,8 @@ spec:
 
             # Kerberos Hub
             - name: LICENSE_KEY
-              value: "{{ .Values.license }}"
+              # trim: a pasted key or --set-file license=license.txt often brings a newline or spaces.
+              value: {{ .Values.license | trim | quote }}
             - name: LICENSE_API_URL
               value: "{{ .Values.licenseServer.url }}"
             - name: LICENSE_PUBLIC_API_TOKEN
