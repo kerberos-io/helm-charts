@@ -58,7 +58,7 @@ legacy opt-out, TLS/configuration mounts and deployment modes.
 ### Hardened frontend images
 
 Starting with chart **`0.170.0`**, both frontends default to shell-free
-`ghcr.io/uug-ai/hub-frontend:v1.19.42`, running as `65532:65532` on port `8080`
+`ghcr.io/uug-ai/hub-frontend` (default `v1.19.80` since chart `0.209.0`), running as `65532:65532` on port `8080`
 with a read-only root filesystem and writable `/tmp`. The Service and ingress
 remain on port `80`. Admin retains its legacy image and port `80`; its hardened
 runtime remains opt-in.
@@ -983,7 +983,7 @@ kerberospipeline:
 | `kerberoshub.serviceAccount.labels` | Labels applied to `kerberoshub.serviceAccount` resources. | `""` |
 | `kerberoshub.api.repository` | The Docker registry where the Kerberos Hub API container is hosted. | `"ghcr.io/uug-ai/hub-api"` |
 | `kerberoshub.api.pullPolicy` | The Docker registry pull policy. | `"IfNotPresent"` |
-| `kerberoshub.api.tag` | The Docker image tag/version. | `"v1.11.43"` |
+| `kerberoshub.api.tag` | The Docker image tag/version. | `"v1.11.93"` |
 | `kerberoshub.api.replicas` | The number of pods/replicas running for the Kerberos Hub API deployment. | `2` |
 | `kerberoshub.api.audit.enabled` | Enable audit publishing from Hub API when global auditing is enabled. | `true` |
 | `kerberoshub.api.logLevel` | Log verbosity level for `kerberoshub.api`. | `"info"` |
@@ -1058,7 +1058,7 @@ kerberospipeline:
 | `kerberoshub.api.sso.extraHeaders.value` | Header value for each configured SSO extra header entry. | `""` |
 | `kerberoshub.frontend.repository` | The Docker registry where the Kerberos Hub frontend is hosted. | `"ghcr.io/uug-ai/hub-frontend"` |
 | `kerberoshub.frontend.pullPolicy` | The Docker registry pull policy. | `"IfNotPresent"` |
-| `kerberoshub.frontend.tag` | The Docker image tag/version. | `"v1.19.42"` |
+| `kerberoshub.frontend.tag` | The Docker image tag/version. | `"v1.19.80"` |
 | `kerberoshub.frontend.replicas` | The number of pods/replicas running for the Kerberos Hub frontend deployment. | `2` |
 | `kerberoshub.frontend.logLevel` | Log verbosity level for `kerberoshub.frontend`. | `"info"` |
 | `kerberoshub.frontend.schema` | The protocol to serve the Kerberos Hub frontend, `'http'` or `'https'`. | `"https"` |
@@ -1699,6 +1699,32 @@ Deployers describe what a node exposes; Hub code owns what that means:
 Worker images, queues, resources and credentials stay in `kerberoshub.services`.
 No new loader environment variable is set.
 
+#### Conditional settings (`when`)
+
+A param can apply only while an earlier `select` or `boolean` param has one of
+the listed values, for example a forwarder setting that exists only for one
+provider:
+
+```yaml
+params:
+  - {name: broker, type: select, options: [rabbitmq, mqtt], default: rabbitmq}
+  - {name: topic, type: string, required: true, when: {param: broker, in: [mqtt]}}
+```
+
+While its condition does not hold, a param is hidden in the editor, is not
+required, gets no default, and its stored value is dropped on save. The
+controlling param must be declared earlier; its value (or default when unset)
+is compared with `in`. Conditions can chain at most 3 deep, and there is one
+condition per param (no `and`/`or`). Invalid conditions make the contract
+unavailable, like other contract errors.
+
+**`when` needs a compatible Hub API and frontend** (conditional params,
+uug-ai/hub-api#900 and uug-ai/hub-frontend#1115): hub-api `v1.11.92` or later
+and hub-frontend `v1.19.78` or later. Since chart `0.209.0` the default tags
+(`v1.11.93`, `v1.19.80`) include both. An older API rejects a contract that
+uses it, which removes that stage from the editor; pin an older API only with
+`workflowConfiguration.includeDefaults: false` or your own forwarder contract.
+
 Conditions are not free-form: a new or changed predicate on a connection may
 only test a declared field of Start or of a stage upstream of that connection
 (stage outputs are addressed as `results.<stage>.<path>`), with one of its
@@ -1737,9 +1763,17 @@ schemas/
   catalog required. It declares no `params`, so any settings come from
   `kerberoshub.workflows.editorStages`.
 - [Forwarder contract ConfigMap](templates/configMaps/workflow-contracts/forwarder.yaml):
-  presentation and required per-node delivery and RabbitMQ destination settings
-  for custom workflows. Deployment-global workflows keep their deployment
-  bindings. No output fields are declared.
+  presentation and per-node delivery settings for custom workflows, with a
+  provider choice. `rabbitmq` (default) adds queue, virtual host, queue
+  declaration and dead-letter settings. `mqtt` adds topic, QoS, retain and
+  client ID, and needs a forwarder worker with the MQTT provider. Both share
+  host, port, TLS, credentials, completion mode and retries. The
+  provider-specific settings use `when`. "Sign in to the broker"
+  (`authentication`, default on) can be turned off for brokers that allow
+  anonymous clients: username and password are then hidden and not stored
+  (see [Forwarder without credentials](#forwarder-without-credentials)).
+  Deployment-global workflows keep their deployment bindings. No output
+  fields are declared.
 - [Custom pose example](examples/workflow-contracts/pose.yaml): hypothetical
   worker, demonstrating presentation, settings (`params`), a file catalog, inline
   choices and a numeric field.
@@ -1843,9 +1877,9 @@ The forwarder contract follows the same rule: the forwarder becomes authorable
 wherever its worker queue is configured. Replace or omit the bundled contract to
 prevent that.
 
-Its nine required custom-workflow settings are `broker`,
+Its required custom-workflow settings are `broker`,
 `mode`, `host`, `port` (whole number, 1-65535), `queue`, `vhost`, `tls`,
-`username` and `password`. The contract defaults `broker` to `rabbitmq`, `mode`
+and, while `authentication` is on, `username` and `password`. The contract defaults `broker` to `rabbitmq`, `mode`
 to `delivered` and `tls` to `true`; those values are stored on save. Destination
 and credentials must be supplied before enabling a custom workflow. The password is a secret:
 the API masks it on reads and the engine includes it only in worker dispatches.
@@ -1863,6 +1897,23 @@ environment-backed worker); the external service supplies its own Hub token.
 Custom invocations carry the run's inputs and results, not deployment-specific
 field mappings. TLS certificate and queue declaration policies are not node
 settings.
+
+#### Forwarder without credentials
+
+Since chart `0.210.0` the bundled forwarder contract has a boolean
+`authentication` ("Sign in to the broker", default `true`); `username` and
+`password` apply only while it is on (`when: {param: authentication, in:
+[true]}`). With it off, MQTT connects without a username or password and
+RabbitMQ signs in with SASL ANONYMOUS, which needs RabbitMQ 4.0 or later with
+anonymous login enabled.
+
+**Upgrade order:** the forwarder worker that serves the editor's queue must
+accept the setting (uug-ai/hub-workflows-forwarder#16) **before** this chart
+version is deployed. hub-api stores the default on every saved forwarder node,
+and older workers refuse unknown settings permanently, so new runs would fail.
+hub-api with uug-ai/hub-api#912 accepts nodes without credentials; older APIs
+still require them. Keep the previous contract (your own
+`workflowConfiguration` ConfigMap) until both are deployed.
 
 Deploy the engine that stamps the top-level `forwarderDestinationMode`
 (`deployment` or `custom`) before the enforcing worker. Missing or invalid mode
