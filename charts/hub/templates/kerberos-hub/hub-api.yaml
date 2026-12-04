@@ -481,6 +481,35 @@ spec:
               value: {{ if hasKey $onboarding "organisationCreation" }}{{ $onboarding.organisationCreation | quote }}{{ else }}"true"{{ end }}
             {{- end }}
 
+            # Platform onboarding: the setup wizard of a clean install (first account,
+            # organisation and subscription). Closed for good once an account exists.
+            {{- $platformOnboarding := .Values.platformOnboarding | default dict }}
+            {{- $platformSubscription := $platformOnboarding.subscription | default dict }}
+            {{- $setupTokenSecret := $platformOnboarding.setupTokenSecret | default dict }}
+            {{- if and $platformOnboarding.setupToken $setupTokenSecret.name }}
+            {{- fail "platformOnboarding: set setupToken or setupTokenSecret.name, not both" }}
+            {{- end }}
+            - name: PLATFORM_ONBOARDING_ENABLED
+              value: {{ $platformOnboarding.enabled | default false | quote }}
+            {{- if $platformOnboarding.enabled }}
+            {{- if $setupTokenSecret.name }}
+            - name: PLATFORM_ONBOARDING_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $setupTokenSecret.name | quote }}
+                  key: {{ $setupTokenSecret.key | default "setup-token" | quote }}
+            {{- else if $platformOnboarding.setupToken }}
+            - name: PLATFORM_ONBOARDING_TOKEN
+              value: {{ $platformOnboarding.setupToken | quote }}
+            {{- end }}
+            - name: PLATFORM_ONBOARDING_PLAN_KEY
+              value: {{ $platformSubscription.planKey | default "enterprise" | quote }}
+            - name: PLATFORM_ONBOARDING_SUBSCRIPTION_TYPE
+              value: {{ $platformSubscription.type | default "enterprise" | quote }}
+            - name: PLATFORM_ONBOARDING_LEGACY_PLAN
+              value: {{ $platformSubscription.legacyPlan | default "enterprise" | quote }}
+            {{- end }}
+
             # Media proxy: hide Vault/storage endpoints behind hub-api URLs.
             {{- $mediaProxy := .Values.kerberoshub.api.mediaProxy | default dict }}
             - name: MEDIA_PROXY_ENABLED

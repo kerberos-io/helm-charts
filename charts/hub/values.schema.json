@@ -139,6 +139,53 @@
         }
       }
     },
+    "platformOnboarding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "PLATFORM_ONBOARDING_ENABLED on hub-api: while the platform has no account, hub-frontend's setup wizard (/setup) creates the first account, its organisation and its subscription. Closed for good once an account exists; switch it off after the setup."
+        },
+        "setupToken": {
+          "type": "string",
+          "description": "PLATFORM_ONBOARDING_TOKEN: the token the setup wizard asks for. Empty: no token."
+        },
+        "setupTokenSecret": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "An existing Secret holding the setup token, instead of setupToken."
+            },
+            "key": {
+              "type": "string",
+              "description": "The key of the token in that Secret."
+            }
+          }
+        },
+        "subscription": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "planKey": {
+              "type": "string",
+              "description": "PLATFORM_ONBOARDING_PLAN_KEY: the plan a first organisation in plans mode gets, billed by invoice and without end."
+            },
+            "type": {
+              "type": "string",
+              "enum": ["trial", "community", "enterprise"],
+              "description": "PLATFORM_ONBOARDING_SUBSCRIPTION_TYPE: the type of that subscription."
+            },
+            "legacyPlan": {
+              "type": "string",
+              "description": "PLATFORM_ONBOARDING_LEGACY_PLAN: the legacy plan (stripe_plan) a first organisation in legacy subscription mode gets."
+            }
+          }
+        }
+      }
+    },
     "kerberoshub": {
       "type": "object",
       "properties": {
