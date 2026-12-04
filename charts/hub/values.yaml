@@ -61,6 +61,37 @@ organisations:
   onboarding:
     enabled: false # Sets ONBOARDING_ENABLED on hub-api.
     organisationCreation: true # false: accounts without an organisation can only join through an invitation (ONBOARDING_ORGANISATION_CREATE).
+###################################################################
+# Platform onboarding (setup wizard of a clean install)
+###################################################################
+# While the platform has no account yet, hub-frontend opens a setup wizard
+# (/setup) that creates the first account (active, owner), its organisation
+# with a default project, and gives that organisation its subscription. It
+# works in legacy and custom organisations mode: the organisation is created
+# in the deployment's own authorization and subscription modes. Once the first
+# account exists the wizard is closed for good, even while this stays on;
+# switch it off again after the setup. Requires a hub-api and hub-frontend
+# with platform onboarding.
+platformOnboarding:
+  enabled: false # Sets PLATFORM_ONBOARDING_ENABLED on hub-api.
+  # The setup token the wizard asks for (PLATFORM_ONBOARDING_TOKEN), so only
+  # who installed the platform can set it up, not whoever reaches it first.
+  # Strongly recommended on an install reachable from the internet. Open the
+  # wizard with /setup?token=<token> to fill it in. Empty: no token.
+  setupToken: ""
+  # Read the token from an existing Secret instead of setupToken.
+  setupTokenSecret:
+    name: ""
+    key: "setup-token"
+  # The subscription the first organisation gets.
+  subscription:
+    # Plans mode (subscriptions.plans with newOrganisations): a plan of the
+    # plan file, billed by invoice and without end date.
+    planKey: enterprise # PLATFORM_ONBOARDING_PLAN_KEY
+    type: enterprise # trial, community or enterprise (PLATFORM_ONBOARDING_SUBSCRIPTION_TYPE)
+    # Legacy subscription mode: the legacy plan (stripe_plan), such as
+    # basic, premium, gold, business or enterprise.
+    legacyPlan: enterprise # PLATFORM_ONBOARDING_LEGACY_PLAN
 ###########################################################################
 # Image signature verification (Kyverno)
 ###########################################################################
