@@ -2,20 +2,23 @@
   hub-stitching: server-side stitching of PTZ 360° scans
   (https://github.com/uug-ai/hub-stitching).
 
-  hub-api saves the browser's quick panorama right away and queues the scan's
-  frames on kerberoshub.stitching.queue; this worker downloads the frames
-  through signed URLs, stitches them with OpenCV and hands the panorama back to
-  hub-api (kerberoshub.stitching.callbackBaseUrl + /internal/...), which
-  replaces the browser version. Not a workflow stage: it runs independently of
+  Configured under kerberoshub.services.stitching (like the other workers), but
+  NOT a workflow stage: hub-stage.yaml skips it and it runs independently of
   kerberoshub.workflows.enabled.
+
+  hub-api saves the browser's quick panorama right away and queues the scan's
+  frames on kerberoshub.services.stitching.queue; this worker downloads the frames
+  through signed URLs, stitches them with OpenCV and hands the panorama back to
+  hub-api (callbackBaseUrl + /internal/...), which replaces the browser
+  version.
 
   Rendered in "all" and "pipeline" mode, like the other workers. hub-api (ui
   mode) gets the matching PTZ_STITCHING_* settings from the same block, so a
   split install (ui and pipeline in different releases) must set the same
-  kerberoshub.stitching values in both.
+  kerberoshub.services.stitching values in both.
 */ -}}
-{{- if and (or (eq .Values.mode "all") (eq .Values.mode "pipeline")) .Values.kerberoshub.stitching.enabled -}}
-{{- $svc := .Values.kerberoshub.stitching -}}
+{{- $svc := (.Values.kerberoshub.services | default dict).stitching | default dict -}}
+{{- if and (or (eq .Values.mode "all") (eq .Values.mode "pipeline")) $svc.enabled -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -54,7 +57,7 @@ spec:
       {{- end }}
       containers:
       - name: hub-stitching
-        image: "{{ .Values.global.imageRegistry }}{{ $svc.repository }}:{{ required "kerberoshub.stitching.tag is required when stitching is enabled" $svc.tag }}"
+        image: "{{ .Values.global.imageRegistry }}{{ $svc.repository }}:{{ required "kerberoshub.services.stitching.tag is required when stitching is enabled" $svc.tag }}"
         imagePullPolicy: {{ $svc.pullPolicy | default "IfNotPresent" }}
         {{- with $svc.securityContext }}
         securityContext:
@@ -107,7 +110,7 @@ spec:
         - name: {{ $key }}
           value: {{ $value | quote }}
         {{- end }}
-        {{- include "hub.pipeline.extraEnv" (dict "path" "kerberoshub.stitching" "values" $svc) }}
+        {{- include "hub.pipeline.extraEnv" (dict "path" "kerberoshub.services.stitching" "values" $svc) }}
 ---
 apiVersion: v1
 kind: Service
