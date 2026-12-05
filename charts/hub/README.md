@@ -224,6 +224,7 @@ on without a chart release. All default to `[]`.
 | `kerberospipeline.sprite` | `pipe-sprite` |
 | `kerberospipeline.export` | `pipe-export` |
 | `kerberoshub.services.workflows` | `hub-workflows` |
+| `kerberoshub.stitching` | `hub-stitching` |
 
 Generic workflow stage workers (`kerberoshub.services.<stage>`) keep using their
 `env` and `secretEnv` maps.

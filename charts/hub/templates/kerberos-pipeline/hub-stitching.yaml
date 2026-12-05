@@ -1,0 +1,128 @@
+{{- /*
+  hub-stitching: server-side stitching of PTZ 360° scans
+  (https://github.com/uug-ai/hub-stitching).
+
+  hub-api saves the browser's quick panorama right away and queues the scan's
+  frames on kerberoshub.stitching.queue; this worker downloads the frames
+  through signed URLs, stitches them with OpenCV and hands the panorama back to
+  hub-api (kerberoshub.stitching.callbackBaseUrl + /internal/...), which
+  replaces the browser version. Not a workflow stage: it runs independently of
+  kerberoshub.workflows.enabled.
+
+  Rendered in "all" and "pipeline" mode, like the other workers. hub-api (ui
+  mode) gets the matching PTZ_STITCHING_* settings from the same block, so a
+  split install (ui and pipeline in different releases) must set the same
+  kerberoshub.stitching values in both.
+*/ -}}
+{{- if and (or (eq .Values.mode "all") (eq .Values.mode "pipeline")) .Values.kerberoshub.stitching.enabled -}}
+{{- $svc := .Values.kerberoshub.stitching -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hub-stitching
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ $svc.replicas | default 1 }}
+  selector:
+    matchLabels:
+      app: hub-stitching
+  minReadySeconds: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: hub-stitching
+    spec:
+      {{- with $svc.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.kerberoshub.serviceAccount.create }}
+      serviceAccountName: {{ default (printf "%s-%s-sa" .Release.Name .Chart.Name | trunc 63 | trimSuffix "-") .Values.kerberoshub.serviceAccount.name }}
+      {{- end }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $svc.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: hub-stitching
+        image: "{{ .Values.global.imageRegistry }}{{ $svc.repository }}:{{ required "kerberoshub.stitching.tag is required when stitching is enabled" $svc.tag }}"
+        imagePullPolicy: {{ $svc.pullPolicy | default "IfNotPresent" }}
+        {{- with $svc.securityContext }}
+        securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $svc.resources }}
+        resources:
+          {{- toYaml . | nindent 12 }}
+        {{- end }}
+        ports:
+          - name: hub-metrics
+            containerPort: 8080
+            protocol: TCP
+        env:
+        - name: LOG_LEVEL
+          value: "{{ $svc.logLevel | default "info" }}"
+        - name: LOG_OUTPUT
+          value: "json"
+
+        # The queue hub-api publishes stitch requests to (same value as hub-api's
+        # PTZ_STITCHING_QUEUE) and where unreadable or undeliverable requests go.
+        - name: PTZ_STITCHING_QUEUE
+          value: "{{ $svc.queue }}"
+        - name: DEAD_LETTER_QUEUE
+          value: "{{ $svc.deadLetterQueue }}"
+        # Upper bound for one stitch and the alignment quality below which the
+        # browser panorama is kept (failure quality_too_low).
+        - name: PTZ_STITCHING_TIMEOUT
+          value: "{{ $svc.timeout }}"
+        - name: PTZ_STITCHING_MAX_REPROJECTION_PX
+          value: "{{ $svc.maxReprojectionPx }}"
+
+        # RabbitMQ settings
+        - name: RABBITMQ_HOST
+          value: "{{ .Values.rabbitmq.host }}"
+        - name: RABBITMQ_EXCHANGE
+          value: "{{ .Values.rabbitmq.exchange }}"
+        - name: RABBITMQ_USERNAME
+          value: "{{ .Values.rabbitmq.username }}"
+        - name: RABBITMQ_PASSWORD
+          value: "{{ .Values.rabbitmq.password }}"
+        {{- if .Values.opentelemetry.enabled }}
+
+        # OpenTelemetry tracing: continues the trace of the scan save in hub-api.
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "{{ .Values.opentelemetry.collector.endpoint }}"
+        {{- include "hub.opentelemetry.samplerEnv" . | trim | nindent 8 }}
+        {{- end }}
+        {{- range $key, $value := $svc.env }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
+        {{- include "hub.pipeline.extraEnv" (dict "path" "kerberoshub.stitching" "values" $svc) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hub-stitching
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: hub-stitching
+    service: pipe
+spec:
+  ports:
+    - name: hub-metrics
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  selector:
+    app: hub-stitching
+{{- end }}
