@@ -1,4 +1,5 @@
 {{- if or (eq .Values.mode "all") (eq .Values.mode "ui") -}}
+{{- $stitching := (.Values.kerberoshub.services | default dict).stitching | default dict -}}
 {{- $workflowConfiguration := include "hub.workflowConfiguration.settings" . | fromYaml -}}
 {{- $catalogReplacement := index $workflowConfiguration.replacements "catalogs/classifications.json" | default dict -}}
 {{- if .Values.kerberoshub.api.serviceEnabled }}
@@ -100,6 +101,45 @@ spec:
               servicePort: 8081
     {{- end }}
   {{ end }}
+{{- end }}
+{{- if and (eq .Values.ingress "nginx") $stitching.blockPublicInternalRoutes (.Capabilities.APIVersions.Has "networking.k8s.io/v1") }}
+---
+# /internal/ on hub-api serves service-to-service callbacks (hub-stitching's
+# result/failure calls, protected by a per-scan token). They reach hub-api
+# in-cluster through hub-api-svc; on the public ingress this answers 403
+# (longest path wins over the "/" rule above).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hub-api-internal-deny
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: "127.0.0.1/32"
+spec:
+  ingressClassName: {{ .Values.ingress }}
+  rules:
+    - host: "{{ .Values.kerberoshub.api.url }}"
+      http:
+        paths:
+          - path: /internal/
+            pathType: Prefix
+            backend:
+              service:
+                name: hub-api-svc
+                port:
+                  number: 8081
+    {{- if and .Values.kerberoshub.api.legacyUrl (ne .Values.kerberoshub.api.legacyUrl .Values.kerberoshub.api.url) }}
+    - host: "{{ .Values.kerberoshub.api.legacyUrl }}"
+      http:
+        paths:
+          - path: /internal/
+            pathType: Prefix
+            backend:
+              service:
+                name: hub-api-svc
+                port:
+                  number: 8081
+    {{- end }}
 {{- end }}
 ---
 apiVersion: apps/v1
@@ -539,6 +579,20 @@ spec:
             # Stages tenants may place in the workflow editor (see workflows.editorStages).
             - name: WORKFLOW_EDITOR_STAGES
               value: {{ .Values.kerberoshub.workflows.editorStages | default list | toJson | quote }}
+
+            # Server-side stitching of PTZ 360° scans (kerberoshub.services.stitching): the
+            # scan endpoint queues the frames for hub-stitching, which calls back
+            # in-cluster on /internal/ptz/panorama-scans/...
+            - name: PTZ_STITCHING_ENABLED
+              value: "{{ $stitching.enabled }}"
+            {{- if $stitching.enabled }}
+            - name: PTZ_STITCHING_QUEUE
+              value: "{{ $stitching.queue }}"
+            - name: PTZ_STITCHING_CALLBACK_BASE_URL
+              value: {{ default (printf "http://hub-api-svc.%s.svc.cluster.local:8081" .Release.Namespace) $stitching.callbackBaseUrl | quote }}
+            - name: PTZ_STITCHING_TTL
+              value: "{{ $stitching.ttl }}"
+            {{- end }}
 
             # Stripe for billing
             - name: STRIPE_KEY
