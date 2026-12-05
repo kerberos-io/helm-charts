@@ -1219,6 +1219,54 @@ kerberoshub:
     #  - operation: forwarder
     #    name: Forward to my system
     #    description: Send the result to the external destination configured for the forwarder.
+  # Server-side stitching of PTZ 360° scans (https://github.com/uug-ai/hub-stitching).
+  # The device page scans a PTZ camera and saves its quick browser panorama at
+  # once; with stitching enabled hub-api also queues the scan's frames, this
+  # worker stitches them properly (OpenCV) and hub-api replaces the browser
+  # version. Off by default: without it the browser panorama simply stays.
+  # Not a workflow stage, so independent of kerberoshub.workflows.enabled.
+  # In a split install (ui and pipeline releases) set the same values in both:
+  # hub-api (ui) reads enabled/queue/callbackBaseUrl/ttl, the worker (pipeline)
+  # the rest.
+  stitching:
+    enabled: false
+    repository: ghcr.io/uug-ai/hub-stitching
+    pullPolicy: IfNotPresent
+    tag: "" # Required when enabled; set by the hub-stitching release bot (kerberoshub.stitching.tag).
+    replicas: 1 # One scan at a time per replica.
+    securityContext: {}
+    podSecurityContext: {}
+    topologySpreadConstraints: [] # Optional pod topology spread constraints (empty = none).
+    logLevel: "info" # possible values: trace, debug, info, warn, error
+    # Queue hub-api publishes stitch requests to and the worker consumes
+    # (PTZ_STITCHING_QUEUE on both).
+    queue: "ptz-stitching"
+    deadLetterQueue: "dead-letter-queue"
+    # Upper bound for one stitch (Go duration).
+    timeout: "5m"
+    # Mean reprojection error (px) above which the stitch is rejected and the
+    # browser panorama kept.
+    maxReprojectionPx: "5"
+    # How the worker reaches hub-api for its result/failure callbacks
+    # (PTZ_STITCHING_CALLBACK_BASE_URL). Empty: hub-api's in-cluster service in
+    # this release's namespace (http://hub-api-svc.<namespace>.svc.cluster.local:8081).
+    # Set it when the worker runs in another namespace/release than hub-api.
+    callbackBaseUrl: ""
+    # Lifetime of a stitch request: its signed frame URLs, result token and
+    # expiry (PTZ_STITCHING_TTL, at most 24h).
+    ttl: "2h"
+    # Answer 403 for /internal/ on hub-api's public ingress (nginx only): the
+    # worker calls hub-api in-cluster, the public internet never needs them.
+    blockPublicInternalRoutes: true
+    resources:
+      requests:
+        memory: 2Gi
+        cpu: 1
+      limits:
+        memory: 4Gi
+        cpu: 2
+    env: {} # Extra plain env for the worker (key: value).
+    extraEnv: [] # Extra container env (name + value or valueFrom), rendered last; do not repeat a variable the chart sets.
   # Workflow deployments. Every workflows-subsystem Deployment's image/tag/
   # replicas/resources/queue lives here in a single, uniform shape:
   #   - `workflows` is the engine itself (the orchestrator). It is deployed
