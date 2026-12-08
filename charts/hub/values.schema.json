@@ -136,6 +136,25 @@
               "description": "ONBOARDING_ORGANISATION_CREATE on hub-api; false makes onboarding invite-only."
             }
           }
+        },
+        "create": {
+          "type": "string",
+          "enum": ["everyone", "deployment"],
+          "description": "ORGANISATION_CREATE on hub-api: everyone (default), or deployment: only the admin API creates organisations, and registration and new organisations are refused. deployment needs organisations.mode: custom."
+        },
+        "identityProviders": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trustedDomains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(\\*|(\\*\\.)?([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)$"
+              },
+              "description": "IDENTITY_PROVIDER_TRUSTED_DOMAINS on hub-api: example.com, *.example.com (its subdomains) or * (every address). Effective only with organisations.create: deployment."
+            }
+          }
         }
       }
     },

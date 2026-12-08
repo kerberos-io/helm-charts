@@ -520,6 +520,18 @@ spec:
             - name: ONBOARDING_ORGANISATION_CREATE
               value: {{ if hasKey $onboarding "organisationCreation" }}{{ $onboarding.organisationCreation | quote }}{{ else }}"true"{{ end }}
             {{- end }}
+            # Who creates organisations, and the email domains the deployment
+            # verifies for its identity provider connections (RBAC 4.16).
+            {{- $organisationSettings := .Values.organisations | default dict }}
+            {{- if not (has "ORGANISATION_CREATE" $extraEnvNames) }}
+            - name: ORGANISATION_CREATE
+              value: {{ $organisationSettings.create | default "everyone" | quote }}
+            {{- end }}
+            {{- $trustedDomains := ($organisationSettings.identityProviders | default dict).trustedDomains | default list }}
+            {{- if and $trustedDomains (not (has "IDENTITY_PROVIDER_TRUSTED_DOMAINS" $extraEnvNames)) }}
+            - name: IDENTITY_PROVIDER_TRUSTED_DOMAINS
+              value: {{ join "," $trustedDomains | quote }}
+            {{- end }}
 
             # Media proxy: hide Vault/storage endpoints behind hub-api URLs.
             {{- $mediaProxy := .Values.kerberoshub.api.mediaProxy | default dict }}
