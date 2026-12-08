@@ -1,0 +1,32 @@
+{{/* Validate the rendered redaction.yaml payload against schemas/workflow-contract.schema.json in the chart root. */}}
+{{- define "hub.workflowConfiguration.redaction" -}}
+schemaVersion: 1
+stage: redaction
+contractVersion: 1
+presentation:
+  name: Redact recording
+  description: Blur the regions found by the stage before it, for example number plates from anpr. Runs only when the workflow is started from a case or the redaction editor.
+  icon: eye-crossed
+  color: rose
+
+# hub-pipeline-redaction reads no node settings: Hub API sets the redaction
+# mode when it starts the run, and the regions come from the detection of the
+# stage this node follows. The explicit empty list keeps the editor from
+# offering settings the worker would ignore.
+params: []
+
+# The worker stores the redacted video as a new version of the case media and
+# returns nothing a condition could test.
+fields: []
+{{ end -}}
+{{- $config := include "hub.workflowConfiguration.settings" . | fromYaml -}}
+{{- if and $config.enabled $config.includeDefaults (not (hasKey $config.replacements "workflow-contracts/redaction.yaml")) (or (eq .Values.mode "all") (eq .Values.mode "ui")) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "hub.workflowConfiguration.redaction.configMapName" . }}
+  namespace: {{ .Release.Namespace }}
+data:
+  redaction.yaml: |-
+    {{- include "hub.workflowConfiguration.redaction" . | nindent 4 }}
+{{- end }}
