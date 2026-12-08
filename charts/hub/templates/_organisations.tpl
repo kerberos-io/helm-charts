@@ -19,6 +19,7 @@ values file never half-enables organisations; custom lets every flag apply.
   (list "subscriptions.plans.enabled" $plans.enabled)
   (list "subscriptions.plans.newOrganisations" $plans.newOrganisations)
   (list "organisations.onboarding.enabled" ($organisations.onboarding | default dict).enabled)
+  (list "organisations.create: deployment" (eq ($organisations.create | default "everyone" | toString) "deployment"))
   (list "kerberoshub.api.rbacOrganisations.enabled" ($api.rbacOrganisations | default dict).enabled)
   (list "kerberoshub.api.organisationDeletion.enabled" ($api.organisationDeletion | default dict).enabled)
   (list "kerberoshub.frontend.features.organisations.enabled" $orgUI.enabled)
@@ -55,6 +56,13 @@ counts when set. A valueFrom cannot be read here, so it counts as on.
 {{- $name := .name | default "" | toString -}}
 {{- $value := .value | default "" | toString | trim | lower -}}
 {{- $label := printf "kerberoshub.extraEnv %s" $name -}}
+{{- if eq $name "ORGANISATION_CREATE" -}}
+{{- if .valueFrom -}}
+{{- $on = append $on (printf "%s (valueFrom)" $label) -}}
+{{- else if eq $value "deployment" -}}
+{{- $on = append $on $label -}}
+{{- end -}}
+{{- end -}}
 {{- if or (eq $name "PLANS_FILE") (has $name $booleanEnv) -}}
 {{- if .valueFrom -}}
 {{- $on = append $on (printf "%s (valueFrom)" $label) -}}

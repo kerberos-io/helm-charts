@@ -61,6 +61,23 @@ organisations:
   onboarding:
     enabled: false # Sets ONBOARDING_ENABLED on hub-api.
     organisationCreation: true # false: accounts without an organisation can only join through an invitation (ONBOARDING_ORGANISATION_CREATE).
+  # Who creates organisations (sets ORGANISATION_CREATE on hub-api):
+  # - everyone (default): accounts register and create organisations.
+  # - deployment: only the deployment does, through the admin API. /register
+  #   and creating organisations are refused (and hidden by hub-frontend),
+  #   onboarding is on without its organisation step, and invitations and
+  #   sign-in through an identity provider still create accounts. Needs
+  #   organisations.mode: custom.
+  create: everyone
+  identityProviders:
+    # Email domains this deployment verifies for every identity provider
+    # connection (sets IDENTITY_PROVIDER_TRUSTED_DOMAINS on hub-api):
+    # example.com, *.example.com (its subdomains) or "*" (every address).
+    # A first sign-in with an address on one skips the email proof, and a
+    # connection may use SCIM provisioning "account" (accounts created at
+    # once). Takes effect only with create: deployment, where the deployer
+    # controls every organisation; otherwise hub-api ignores it and logs why.
+    trustedDomains: []
 ###########################################################################
 # Image signature verification (Kyverno)
 ###########################################################################
