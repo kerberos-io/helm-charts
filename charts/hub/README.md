@@ -1386,7 +1386,7 @@ kerberospipeline:
 | `kerberospipeline.export.archive.sweepBatch` | Most rows one sweep re-sends (`ARCHIVE_SWEEP_BATCH`). | `100` |
 | `kerberospipeline.export.archive.resendAfter` | How long after its last message a pending row is re-sent (`ARCHIVE_RESEND_AFTER`, a Go duration). | `"10m"` |
 | `kerberospipeline.export.archive.forwardWait` | How long a recording still on its camera may take to be forwarded before it is reported as not saved (`ARCHIVE_FORWARD_WAIT`, a Go duration). | `"24h"` |
-| `kerberospipeline.export.archive.verifyOnStart` | Upload and delete a small file in the archive at start-up, and refuse to start when Vault stores it anywhere but `kerberosvault.archive.provider` (`ARCHIVE_STARTUP_PROBE`). | `true` |
+| `kerberospipeline.export.archive.verifyOnStart` | Upload and delete a small file in the archive at start-up, in the background (`ARCHIVE_STARTUP_PROBE`). When it fails, or Vault stores it anywhere but `kerberosvault.archive.provider`, the worker logs an error and pauses archiving until a later probe passes; exports keep running. Older workers refuse to start instead. | `true` |
 | `kerberospipeline.export.resources.requests.memory` | Memory request for `kerberospipeline.export`. | `"10Mi"` |
 | `kerberospipeline.export.resources.requests.cpu` | CPU request for `kerberospipeline.export`. | `"10m"` |
 | `email.provider` | The email service provider for sending out messages over email , use `'mailgun'` or `'smtp'`. | `"mailgun"` |
