@@ -124,7 +124,7 @@ spec:
         - name: ARCHIVE_ENABLED
           value: {{ $archiveEnabled | toString | quote }}
         - name: ARCHIVE_QUEUE
-          value: {{ $archive.queue | default "kcloud-archive-queue" | quote }}
+          value: {{ $archive.queue | default "hub-archive-queue" | quote }}
         - name: ARCHIVE_CONCURRENCY
           value: {{ $archive.concurrency | default 4 | toString | quote }}
         - name: ARCHIVE_SWEEP_INTERVAL

@@ -1806,7 +1806,7 @@ kerberospipeline:
       # Queue with one message per case media row to copy (ARCHIVE_QUEUE).
       # hub-api and hub-pipeline-analysis publish to it, the export worker
       # reads it.
-      queue: "kcloud-archive-queue"
+      queue: "hub-archive-queue"
       # Rows each export worker pod copies at once (ARCHIVE_CONCURRENCY).
       concurrency: 4
       # How often each pod re-sends rows still pending (ARCHIVE_SWEEP_INTERVAL),
@@ -1818,9 +1818,11 @@ kerberospipeline:
       # How long a recording still on its camera may take to be forwarded
       # before it is reported as not saved (ARCHIVE_FORWARD_WAIT).
       forwardWait: "24h"
-      # Upload and delete a small file in the archive at start-up, and refuse
-      # to start when Vault stores it anywhere but the archive provider
-      # (ARCHIVE_STARTUP_PROBE). Catches wrong archive settings at deploy time.
+      # Upload and delete a small file in the archive at start-up, in the
+      # background (ARCHIVE_STARTUP_PROBE). When it fails, or Vault stores it
+      # anywhere but the archive provider, the worker logs an error and keeps
+      # archiving paused until a later probe passes; exports keep running
+      # without their archive step. Older workers refuse to start instead.
       verifyOnStart: true
     # playerAssetsPath: "/custom/player-assets/" # Path to custom player.html template (overrides the embedded default)
     # volumeMounts:

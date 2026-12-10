@@ -135,7 +135,7 @@ spec:
         - name: ARCHIVE_ENABLED
           value: {{ hasKey $archive "enabled" | ternary $archive.enabled (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) | toString | quote }}
         - name: ARCHIVE_QUEUE
-          value: {{ $archive.queue | default "kcloud-archive-queue" | quote }}
+          value: {{ $archive.queue | default "hub-archive-queue" | quote }}
           
         # Kerberos Vault
         - name: KERBEROS_STORAGE_URI
