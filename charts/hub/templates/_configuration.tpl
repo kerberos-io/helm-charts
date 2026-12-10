@@ -1,5 +1,5 @@
 {{- define "hub.workflowConfiguration.bundledPaths" -}}
-{{- list "workflow-contracts/start.yaml" "workflow-contracts/anpr.yaml" "workflow-contracts/forwarder.yaml" "catalogs/classifications.json" | toYaml -}}
+{{- list "workflow-contracts/start.yaml" "workflow-contracts/anpr.yaml" "workflow-contracts/forwarder.yaml" "workflow-contracts/redaction.yaml" "catalogs/classifications.json" | toYaml -}}
 {{- end -}}
 
 {{- define "hub.workflowConfiguration.anpr.configMapName" -}}
@@ -8,6 +8,10 @@
 
 {{- define "hub.workflowConfiguration.forwarder.configMapName" -}}
 {{- printf "%s-workflow-contract-forwarder" (.Release.Name | trunc 40 | trimSuffix "-") -}}
+{{- end -}}
+
+{{- define "hub.workflowConfiguration.redaction.configMapName" -}}
+{{- printf "%s-workflow-contract-redaction" (.Release.Name | trunc 40 | trimSuffix "-") -}}
 {{- end -}}
 
 {{- define "hub.classificationCatalog.configMapName" -}}

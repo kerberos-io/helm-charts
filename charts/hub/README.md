@@ -1755,6 +1755,7 @@ templates/configMaps/
     start.yaml
     anpr.yaml
     forwarder.yaml
+    redaction.yaml
 schemas/
   catalog.schema.json
   workflow-contract.schema.json
@@ -1779,6 +1780,13 @@ schemas/
   (see [Forwarder without credentials](#forwarder-without-credentials)).
   Deployment-global workflows keep their deployment bindings. No output
   fields are declared.
+- [Redaction contract ConfigMap](templates/configMaps/workflow-contracts/redaction.yaml):
+  presentation only, with `params: []` and `fields: []`. hub-pipeline-redaction
+  reads no node settings and returns nothing a condition can test; it redacts
+  the regions of the stage it follows (for example `anpr` or `objecttracking`).
+  The stage only runs in workflows started from a case or the redaction editor,
+  because only those runs create the redacted version it writes to. A contract
+  cannot restrict trigger modes, so the editor does not enforce this.
 - [Custom pose example](examples/workflow-contracts/pose.yaml): hypothetical
   worker, demonstrating presentation, settings (`params`), a file catalog, inline
   choices and a numeric field.
@@ -1937,6 +1945,7 @@ This chart source layout does not change the mounted layout:
     start.yaml
     anpr.yaml
     forwarder.yaml
+    redaction.yaml
 ```
 
 Each contract defines a `stage` type, a `schemaVersion`, a `contractVersion`,
@@ -2130,7 +2139,8 @@ not automatically merged with later chart versions.
 
 Replacement targets must already be bundled paths: currently
 `workflow-contracts/start.yaml`, `workflow-contracts/anpr.yaml`,
-`workflow-contracts/forwarder.yaml` and `catalogs/classifications.json`. Unknown
+`workflow-contracts/forwarder.yaml`, `workflow-contracts/redaction.yaml` and
+`catalogs/classifications.json`. Unknown
 targets, repeated destinations, and replacements with `includeDefaults: false`
 or the legacy interface fail rendering. For a new custom path, omit `replace`.
 The flag is consumed by Helm and is not emitted into Kubernetes volume items.
