@@ -1379,8 +1379,13 @@ kerberospipeline:
 | `kerberospipeline.export.tag` | Container image tag/version for `kerberospipeline.export`. | `"v1.2.23"` |
 | `kerberospipeline.export.replicas` | Number of replicas for `kerberospipeline.export`. | `2` |
 | `kerberospipeline.export.logLevel` | Log verbosity level for `kerberospipeline.export`. | `"info"` |
-| `kerberospipeline.export.archive.loopEnabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_LOOP_ENABLED`). Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. Workers without the archive loop ignore it. | `true` |
-| `kerberospipeline.export.archive.loopInterval` | How often the archive loop looks for cases with something to copy (`ARCHIVE_LOOP_INTERVAL`, a Go duration). | `"30s"` |
+| `kerberospipeline.export.archive.enabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_ENABLED`). `loopEnabled` is its old name and still honoured. Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. | `true` |
+| `kerberospipeline.export.archive.queue` | Queue with one message per case media row to copy (`ARCHIVE_QUEUE`), set on hub-api, hub-pipeline-analysis and the export worker. | `"kcloud-archive-queue"` |
+| `kerberospipeline.export.archive.concurrency` | Rows each export worker pod copies at once (`ARCHIVE_CONCURRENCY`). | `4` |
+| `kerberospipeline.export.archive.sweepInterval` | How often each pod re-sends rows still pending (`ARCHIVE_SWEEP_INTERVAL`, a Go duration). | `"2m"` |
+| `kerberospipeline.export.archive.sweepBatch` | Most rows one sweep re-sends (`ARCHIVE_SWEEP_BATCH`). | `100` |
+| `kerberospipeline.export.archive.resendAfter` | How long after its last message a pending row is re-sent (`ARCHIVE_RESEND_AFTER`, a Go duration). | `"10m"` |
+| `kerberospipeline.export.archive.forwardWait` | How long a recording still on its camera may take to be forwarded before it is reported as not saved (`ARCHIVE_FORWARD_WAIT`, a Go duration). | `"24h"` |
 | `kerberospipeline.export.archive.verifyOnStart` | Upload and delete a small file in the archive at start-up, and refuse to start when Vault stores it anywhere but `kerberosvault.archive.provider` (`ARCHIVE_STARTUP_PROBE`). | `true` |
 | `kerberospipeline.export.resources.requests.memory` | Memory request for `kerberospipeline.export`. | `"10Mi"` |
 | `kerberospipeline.export.resources.requests.cpu` | CPU request for `kerberospipeline.export`. | `"10m"` |

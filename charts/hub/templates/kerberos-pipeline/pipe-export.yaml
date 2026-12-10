@@ -115,13 +115,26 @@ spec:
         - name: STORAGE_ARCHIVE_SECRET_KEY
           value: "{{ .Values.kerberosvault.archive.secretkey }}"
 
-        # Archive loop: copies whatever enters a case into the case folder,
-        # separately from exports. Workers without the loop ignore these.
+        # Case archiving: one message per case media row on the archive queue,
+        # copied into the case folder separately from exports, plus a sweep
+        # that re-sends rows still pending. loopEnabled is the old name of
+        # enabled and is still honoured.
         {{- $archive := .Values.kerberospipeline.export.archive | default dict }}
-        - name: ARCHIVE_LOOP_ENABLED
-          value: {{ (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) | toString | quote }}
-        - name: ARCHIVE_LOOP_INTERVAL
-          value: {{ $archive.loopInterval | default "30s" | quote }}
+        {{- $archiveEnabled := hasKey $archive "enabled" | ternary $archive.enabled (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) }}
+        - name: ARCHIVE_ENABLED
+          value: {{ $archiveEnabled | toString | quote }}
+        - name: ARCHIVE_QUEUE
+          value: {{ $archive.queue | default "kcloud-archive-queue" | quote }}
+        - name: ARCHIVE_CONCURRENCY
+          value: {{ $archive.concurrency | default 4 | toString | quote }}
+        - name: ARCHIVE_SWEEP_INTERVAL
+          value: {{ $archive.sweepInterval | default "2m" | quote }}
+        - name: ARCHIVE_SWEEP_BATCH
+          value: {{ $archive.sweepBatch | default 100 | toString | quote }}
+        - name: ARCHIVE_RESEND_AFTER
+          value: {{ $archive.resendAfter | default "10m" | quote }}
+        - name: ARCHIVE_FORWARD_WAIT
+          value: {{ $archive.forwardWait | default "24h" | quote }}
         - name: ARCHIVE_STARTUP_PROBE
           value: {{ (hasKey $archive "verifyOnStart" | ternary $archive.verifyOnStart true) | toString | quote }}
 

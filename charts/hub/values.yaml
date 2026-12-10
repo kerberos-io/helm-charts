@@ -1798,12 +1798,26 @@ kerberospipeline:
     archive:
       # Copy everything that enters a case into the case folder on the
       # archive provider as soon as it enters, separately from exports
-      # (ARCHIVE_LOOP_ENABLED). Set to false only in an emergency: case
-      # media then stays on the recordings' own retention until an export.
-      loopEnabled: true
-      # How often the loop looks for cases with something to copy
-      # (ARCHIVE_LOOP_INTERVAL, a Go duration).
-      loopInterval: "30s"
+      # (ARCHIVE_ENABLED; loopEnabled is its old name and still honoured).
+      # Set to false only in an emergency: case media then stays on the
+      # recordings' own retention until an export. Unset means true (unset
+      # here so an older loopEnabled: false in a values file still applies).
+      # enabled: true
+      # Queue with one message per case media row to copy (ARCHIVE_QUEUE).
+      # hub-api and hub-pipeline-analysis publish to it, the export worker
+      # reads it.
+      queue: "kcloud-archive-queue"
+      # Rows each export worker pod copies at once (ARCHIVE_CONCURRENCY).
+      concurrency: 4
+      # How often each pod re-sends rows still pending (ARCHIVE_SWEEP_INTERVAL),
+      # how many per run (ARCHIVE_SWEEP_BATCH), and how long after its last
+      # message a pending row is re-sent (ARCHIVE_RESEND_AFTER). Go durations.
+      sweepInterval: "2m"
+      sweepBatch: 100
+      resendAfter: "10m"
+      # How long a recording still on its camera may take to be forwarded
+      # before it is reported as not saved (ARCHIVE_FORWARD_WAIT).
+      forwardWait: "24h"
       # Upload and delete a small file in the archive at start-up, and refuse
       # to start when Vault stores it anywhere but the archive provider
       # (ARCHIVE_STARTUP_PROBE). Catches wrong archive settings at deploy time.
