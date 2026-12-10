@@ -3,6 +3,17 @@ entries:
   hub:
   - apiVersion: v2
     appVersion: 3.3.0
+    created: "2026-12-10T09:50:11.900586352Z"
+    description: A Helm chart to install Kerberos Hub in Kubernetes
+    digest: f47ad3d5721e3d0cd26307845a804efb65b82953203d17ebd980520b67f58b6d
+    icon: https://doc.kerberos.io/images/kerberos-logo.svg
+    name: hub
+    type: application
+    urls:
+    - https://github.com/kerberos-io/helm-charts/releases/download/hub-0.217.0/hub-0.217.0.tgz
+    version: 0.217.0
+  - apiVersion: v2
+    appVersion: 3.3.0
     created: "2026-12-10T08:58:58.474148286Z"
     description: A Helm chart to install Kerberos Hub in Kubernetes
     digest: c67865676290f3edc3dd237ea2c7f88995152002c5676e5a7931946dcaec2e4e
