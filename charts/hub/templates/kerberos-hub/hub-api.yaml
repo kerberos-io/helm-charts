@@ -665,6 +665,10 @@ spec:
               value: "{{ .Values.kerberosvault.archive.accesskey }}"
             - name: STORAGE_ARCHIVE_SECRET_KEY
               value: "{{ .Values.kerberosvault.archive.secretkey }}"
+            # Queue the archive worker reads: hub-api publishes one message per
+            # case media row added to a case (kerberospipeline.export.archive.queue).
+            - name: ARCHIVE_QUEUE
+              value: {{ ((.Values.kerberospipeline.export.archive | default dict).queue) | default "kcloud-archive-queue" | quote }}
 
             # Kafka settings
             - name: KAFKA_BROKER

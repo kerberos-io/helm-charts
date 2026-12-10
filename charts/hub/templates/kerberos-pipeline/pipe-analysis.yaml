@@ -127,6 +127,15 @@ spec:
         # always agree on the queue name (no drift).
         - name: WORKFLOWS_QUEUE
           value: "{{ .Values.kerberoshub.services.workflows.queue }}"
+
+        # Case archiving: analysis queues a case media row on the archive queue
+        # when its edit completes, unless archiving is switched off
+        # (kerberospipeline.export.archive.enabled, or its old name loopEnabled).
+        {{- $archive := .Values.kerberospipeline.export.archive | default dict }}
+        - name: ARCHIVE_ENABLED
+          value: {{ hasKey $archive "enabled" | ternary $archive.enabled (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) | toString | quote }}
+        - name: ARCHIVE_QUEUE
+          value: {{ $archive.queue | default "kcloud-archive-queue" | quote }}
           
         # Kerberos Vault
         - name: KERBEROS_STORAGE_URI
