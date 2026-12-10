@@ -1798,7 +1798,8 @@ kerberospipeline:
     archive:
       # Copy everything that enters a case into the case folder on the
       # archive provider as soon as it enters, separately from exports
-      # (ARCHIVE_ENABLED; loopEnabled is its old name and still honoured).
+      # (ARCHIVE_ENABLED on the export worker, hub-api and
+      # hub-pipeline-analysis; loopEnabled is its old name and still honoured).
       # Set to false only in an emergency: case media then stays on the
       # recordings' own retention until an export. Unset means true (unset
       # here so an older loopEnabled: false in a values file still applies).
