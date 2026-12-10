@@ -1795,6 +1795,19 @@ kerberospipeline:
       # and mqtt.password. Empty: nothing is requested; recordings forwarded
       # meanwhile are still picked up.
       mqttUri: ""
+    archive:
+      # Copy everything that enters a case into the case folder on the
+      # archive provider as soon as it enters, separately from exports
+      # (ARCHIVE_LOOP_ENABLED). Set to false only in an emergency: case
+      # media then stays on the recordings' own retention until an export.
+      loopEnabled: true
+      # How often the loop looks for cases with something to copy
+      # (ARCHIVE_LOOP_INTERVAL, a Go duration).
+      loopInterval: "30s"
+      # Upload and delete a small file in the archive at start-up, and refuse
+      # to start when Vault stores it anywhere but the archive provider
+      # (ARCHIVE_STARTUP_PROBE). Catches wrong archive settings at deploy time.
+      verifyOnStart: true
     # playerAssetsPath: "/custom/player-assets/" # Path to custom player.html template (overrides the embedded default)
     # volumeMounts:
     #   - name: custom-player-assets

@@ -1379,6 +1379,9 @@ kerberospipeline:
 | `kerberospipeline.export.tag` | Container image tag/version for `kerberospipeline.export`. | `"v1.2.23"` |
 | `kerberospipeline.export.replicas` | Number of replicas for `kerberospipeline.export`. | `2` |
 | `kerberospipeline.export.logLevel` | Log verbosity level for `kerberospipeline.export`. | `"info"` |
+| `kerberospipeline.export.archive.loopEnabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_LOOP_ENABLED`). Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. Workers without the archive loop ignore it. | `true` |
+| `kerberospipeline.export.archive.loopInterval` | How often the archive loop looks for cases with something to copy (`ARCHIVE_LOOP_INTERVAL`, a Go duration). | `"30s"` |
+| `kerberospipeline.export.archive.verifyOnStart` | Upload and delete a small file in the archive at start-up, and refuse to start when Vault stores it anywhere but `kerberosvault.archive.provider` (`ARCHIVE_STARTUP_PROBE`). | `true` |
 | `kerberospipeline.export.resources.requests.memory` | Memory request for `kerberospipeline.export`. | `"10Mi"` |
 | `kerberospipeline.export.resources.requests.cpu` | CPU request for `kerberospipeline.export`. | `"10m"` |
 | `email.provider` | The email service provider for sending out messages over email , use `'mailgun'` or `'smtp'`. | `"mailgun"` |

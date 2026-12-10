@@ -115,6 +115,16 @@ spec:
         - name: STORAGE_ARCHIVE_SECRET_KEY
           value: "{{ .Values.kerberosvault.archive.secretkey }}"
 
+        # Archive loop: copies whatever enters a case into the case folder,
+        # separately from exports. Workers without the loop ignore these.
+        {{- $archive := .Values.kerberospipeline.export.archive | default dict }}
+        - name: ARCHIVE_LOOP_ENABLED
+          value: {{ (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) | toString | quote }}
+        - name: ARCHIVE_LOOP_INTERVAL
+          value: {{ $archive.loopInterval | default "30s" | quote }}
+        - name: ARCHIVE_STARTUP_PROBE
+          value: {{ (hasKey $archive "verifyOnStart" | ternary $archive.verifyOnStart true) | toString | quote }}
+
         # Forward requests: an export asks an edge Vault to forward the
         # recordings of the case that are still metadata-only, over MQTT,
         # with the broker credentials Hub uses (mqtt.username / password).
