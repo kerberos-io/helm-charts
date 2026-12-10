@@ -665,10 +665,19 @@ spec:
               value: "{{ .Values.kerberosvault.archive.accesskey }}"
             - name: STORAGE_ARCHIVE_SECRET_KEY
               value: "{{ .Values.kerberosvault.archive.secretkey }}"
+            # Case archiving (kerberospipeline.export.archive): the same switch
+            # as the export worker and hub-pipeline-analysis. Switched off,
+            # hub-api publishes nothing and shows no saving state on cases;
+            # it still marks the rows it adds, so they are copied once
+            # archiving is switched on. hub-api treats an unset value as off.
+            {{- $archive := .Values.kerberospipeline.export.archive | default dict }}
+            {{- $archiveEnabled := hasKey $archive "enabled" | ternary $archive.enabled (hasKey $archive "loopEnabled" | ternary $archive.loopEnabled true) }}
+            - name: ARCHIVE_ENABLED
+              value: {{ $archiveEnabled | toString | quote }}
             # Queue the archive worker reads: hub-api publishes one message per
             # case media row added to a case (kerberospipeline.export.archive.queue).
             - name: ARCHIVE_QUEUE
-              value: {{ ((.Values.kerberospipeline.export.archive | default dict).queue) | default "hub-archive-queue" | quote }}
+              value: {{ $archive.queue | default "hub-archive-queue" | quote }}
 
             # Kafka settings
             - name: KAFKA_BROKER
