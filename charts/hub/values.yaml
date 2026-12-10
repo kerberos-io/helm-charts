@@ -1806,7 +1806,7 @@ kerberospipeline:
       # Queue with one message per case media row to copy (ARCHIVE_QUEUE).
       # hub-api and hub-pipeline-analysis publish to it, the export worker
       # reads it.
-      queue: "kcloud-archive-queue"
+      queue: "hub-archive-queue"
       # Rows each export worker pod copies at once (ARCHIVE_CONCURRENCY).
       concurrency: 4
       # How often each pod re-sends rows still pending (ARCHIVE_SWEEP_INTERVAL),

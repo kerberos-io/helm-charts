@@ -1380,7 +1380,7 @@ kerberospipeline:
 | `kerberospipeline.export.replicas` | Number of replicas for `kerberospipeline.export`. | `2` |
 | `kerberospipeline.export.logLevel` | Log verbosity level for `kerberospipeline.export`. | `"info"` |
 | `kerberospipeline.export.archive.enabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_ENABLED`, on the export worker and hub-pipeline-analysis). `loopEnabled` is its old name and still honoured. Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. | `true` |
-| `kerberospipeline.export.archive.queue` | Queue with one message per case media row to copy (`ARCHIVE_QUEUE`), set on hub-api, hub-pipeline-analysis and the export worker. | `"kcloud-archive-queue"` |
+| `kerberospipeline.export.archive.queue` | Queue with one message per case media row to copy (`ARCHIVE_QUEUE`), set on hub-api, hub-pipeline-analysis and the export worker. | `"hub-archive-queue"` |
 | `kerberospipeline.export.archive.concurrency` | Rows each export worker pod copies at once (`ARCHIVE_CONCURRENCY`). | `4` |
 | `kerberospipeline.export.archive.sweepInterval` | How often each pod re-sends rows still pending (`ARCHIVE_SWEEP_INTERVAL`, a Go duration). | `"2m"` |
 | `kerberospipeline.export.archive.sweepBatch` | Most rows one sweep re-sends (`ARCHIVE_SWEEP_BATCH`). | `100` |
