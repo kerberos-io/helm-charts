@@ -1402,6 +1402,8 @@ kerberospipeline:
 | `email.templates.assignTaskTitle` | Email subject title for the `assign task` template. | `"[Action] You've been assigned to a task"` |
 | `email.templates.invitation` | Email template name/key for organisation invitations. Empty sends no invitation email; the inviter still gets the link to share. With Mailgun, create a template with this name in your Mailgun account. | `"invitation"` |
 | `email.templates.invitationTitle` | Email subject for organisation invitations. | `"You're invited to join an organisation on Kerberos Hub"` |
+| `email.templates.signInLink` | Email template name/key for the email address confirmation sent when someone without a Hub account signs in through an identity provider (Join on sign-in, or SCIM provisioning in sign-in mode). Empty sends no confirmation email: those people can then only get in through an invitation or an account created for a verified domain. With Mailgun, create a template with this name in your Mailgun account. | `"sign_in_link"` |
+| `email.templates.signInLinkTitle` | Email subject for the sign-in confirmation. | `"Confirm your email to sign in to Kerberos Hub"` |
 | `email.templates.detection` | We use templates to send notifications, this allow you to bring your own `Mailgun` templates, by default `'detection'`. | `"detection"` |
 | `email.templates.disabled` | The template which is send when an account is disabled due to reaching its upload limit, by default `'disabled'`. | `"disabled"` |
 | `email.templates.highupload` | The template which is send when an account is reaching a specific upload threshold, by default `'threshold'`. | `"highupload"` |

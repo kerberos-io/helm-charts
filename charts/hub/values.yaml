@@ -1844,6 +1844,13 @@ email:
     # sends no invitation email: the inviter still gets the link to share.
     invitation: "invitation"
     invitationTitle: "You're invited to join an organisation on Kerberos Hub"
+    # Sent by the API to confirm an email address once, when someone without a
+    # Hub account signs in through an identity provider (Join on sign-in, or
+    # SCIM provisioning in sign-in mode). Empty sends no confirmation email:
+    # such people can then only get in through an invitation or an account
+    # created for a verified domain.
+    signInLink: "sign_in_link"
+    signInLinkTitle: "Confirm your email to sign in to Kerberos Hub"
     detection: "detection"
     disabled: "disable"
     highupload: "highupload"

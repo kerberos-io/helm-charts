@@ -735,6 +735,10 @@ spec:
               value: "{{ .Values.email.templates.invitation }}"
             - name: INVITATION_TITLE
               value: "{{ .Values.email.templates.invitationTitle }}"
+            - name: SIGN_IN_LINK_TEMPLATE
+              value: "{{ .Values.email.templates.signInLink }}"
+            - name: SIGN_IN_LINK_TITLE
+              value: "{{ .Values.email.templates.signInLinkTitle }}"
             - name: DEFAULT_TASK_RETENTION_DAYS
               value: "{{ .Values.kerberoshub.api.defaultTaskRetentionDays }}"
             - name: CASES_MAX_RETENTION_DAYS
