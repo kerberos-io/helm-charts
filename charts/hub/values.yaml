@@ -480,6 +480,11 @@ kerberoshub:
     # Prometheus metrics (including database and collection names) are not
     # public. Prometheus scrapes the Service directly and is not affected.
     blockPublicMetrics: true
+    # With ingress: nginx, the largest request body the API host accepts;
+    # bigger requests get 413. Agents upload over tus in small chunks, so
+    # this only limits single requests. Behind a proxy with its own cap
+    # (Cloudflare: 100 MB), set it below that cap.
+    proxyBodySize: "200m"
     logLevel: "info" # possible values: trace, debug, info, warn, error
     jwtSecret: "this-is-a-secret-please-change-to-random-string" # change to a random value, this is for generating JWT tokens.
     # How long a user stays signed in (Go durations, e.g. "15m", "12h").
