@@ -542,6 +542,28 @@ spec:
             - name: IDENTITY_PROVIDER_TRUSTED_DOMAINS
               value: {{ join "," $trustedDomains | quote }}
             {{- end }}
+            # Sign-in guard: slows guessing on /login, /forgot, /2fa/validate and
+            # share codes (needs hub-api with uug-ai/hub-api#933). Off unless enabled.
+            {{- $signinGuard := .Values.kerberoshub.api.signinGuard | default dict }}
+            {{- if not (has "SIGNIN_GUARD_ENABLED" $extraEnvNames) }}
+            - name: SIGNIN_GUARD_ENABLED
+              value: {{ $signinGuard.enabled | default false | quote }}
+            {{- end }}
+            {{- if and (kindIs "bool" $signinGuard.perIP) (not (has "SIGNIN_GUARD_PER_IP" $extraEnvNames)) }}
+            - name: SIGNIN_GUARD_PER_IP
+              value: {{ $signinGuard.perIP | quote }}
+            {{- end }}
+            # Proxies that may name the caller's IP, for audit logs and the
+            # sign-in guard's per-IP limits. Unset: every proxy is trusted.
+            {{- $trustedProxies := .Values.kerberoshub.api.trustedProxies | default list }}
+            {{- if and $trustedProxies (not (has "TRUSTED_PROXIES" $extraEnvNames)) }}
+            - name: TRUSTED_PROXIES
+              value: {{ join "," $trustedProxies | quote }}
+            {{- end }}
+            {{- if and .Values.kerberoshub.api.trustedPlatform (not (has "TRUSTED_PLATFORM" $extraEnvNames)) }}
+            - name: TRUSTED_PLATFORM
+              value: {{ .Values.kerberoshub.api.trustedPlatform | quote }}
+            {{- end }}
 
             # Media proxy: hide Vault/storage endpoints behind hub-api URLs.
             {{- $mediaProxy := .Values.kerberoshub.api.mediaProxy | default dict }}
