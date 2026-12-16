@@ -84,3 +84,24 @@ for mode in all ui pipeline; do
   done
   echo "OK ($mode): API security defaults, overrides, opt-out, scratch and TLS/config mounts"
 done
+
+# Assets account (kerberosvault.assets): not rendered without keys, rendered
+# with both, and one key alone stops the render.
+api="$(helm template hub "$CHART_DIR" | resource Deployment hub-api)"
+if grep -q 'VAULT_ASSETS_' <<< "$api"; then
+  echo "Hub API renders VAULT_ASSETS_* without kerberosvault.assets keys" >&2
+  exit 1
+fi
+api="$(helm template hub "$CHART_DIR" \
+  --set kerberosvault.assets.provider=assets \
+  --set kerberosvault.assets.accessKey=assets-key \
+  --set kerberosvault.assets.secretKey=assets-secret | resource Deployment hub-api)"
+assert_line "$api" '^[ ]+- name: VAULT_ASSETS_PROVIDER$'
+assert_line "$api" '^[ ]+value: "assets"$'
+assert_line "$api" '^[ ]+value: "assets-key"$'
+assert_line "$api" '^[ ]+value: "assets-secret"$'
+if helm template hub "$CHART_DIR" --set kerberosvault.assets.accessKey=assets-key >/dev/null 2>&1; then
+  echo "kerberosvault.assets with only an access key should stop the render" >&2
+  exit 1
+fi
+echo "OK: assets account (kerberosvault.assets)"

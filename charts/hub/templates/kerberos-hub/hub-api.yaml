@@ -826,6 +826,28 @@ spec:
               value: "{{ .Values.kerberospipeline.sprite.width }}"
             - name: VAULT_SPRITE_HEIGHT
               value: "{{ .Values.kerberospipeline.sprite.height }}"
+
+            # Vault account for assets that must outlive recordings, such as site
+            # floor plans. It needs Unlimited retention in Vault. Not rendered
+            # without keys: hub-api then uses the user's own storage account.
+            # A variable already set in kerberoshub.extraEnv is left to it.
+            {{- $assets := .Values.kerberosvault.assets | default dict }}
+            {{- if and $assets.accessKey $assets.secretKey }}
+            {{- if and $assets.provider (not (has "VAULT_ASSETS_PROVIDER" $extraEnvNames)) }}
+            - name: VAULT_ASSETS_PROVIDER
+              value: {{ $assets.provider | quote }}
+            {{- end }}
+            {{- if not (has "VAULT_ASSETS_ACCESS_KEY" $extraEnvNames) }}
+            - name: VAULT_ASSETS_ACCESS_KEY
+              value: {{ $assets.accessKey | quote }}
+            {{- end }}
+            {{- if not (has "VAULT_ASSETS_SECRET_KEY" $extraEnvNames) }}
+            - name: VAULT_ASSETS_SECRET_KEY
+              value: {{ $assets.secretKey | quote }}
+            {{- end }}
+            {{- else if or $assets.accessKey $assets.secretKey }}
+            {{- fail "kerberosvault.assets needs both accessKey and secretKey" }}
+            {{- end }}
             {{- if .Values.kerberoshub.extraEnv }}
             {{- toYaml .Values.kerberoshub.extraEnv | nindent 12 }}
             {{- end }}
