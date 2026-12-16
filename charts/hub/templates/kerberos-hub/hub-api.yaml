@@ -38,7 +38,8 @@ metadata:
     {{- if eq .Values.ingress "nginx" }}
     kubernetes.io/tls-acme: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: {{ .Values.kerberoshub.api.proxyBodySize | default "200m" | quote }}
+    nginx.ingress.kubernetes.io/proxy-body-size: {{ .Values.kerberoshub.api.proxyBodySize | default "512m" | quote }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: {{ .Values.kerberoshub.api.proxyReadTimeout | default 240 | int | quote }}
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     {{- end }}
 spec:
