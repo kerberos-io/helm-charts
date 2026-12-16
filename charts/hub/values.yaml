@@ -344,6 +344,15 @@ kerberosvault:
     provider: "a-sprite-provider"
     accessKey: "xxx"
     secretKey: "xxx"
+  # Assets that must outlive recordings, such as site floor plans, are stored
+  # with this Vault account (on kerberosvault.uri). Create the account in Vault
+  # with Unlimited retention (unlimited_retention, uug-ai/vault#146), otherwise
+  # Vault's cleanup deletes them after the account's retention days. Empty
+  # keys: hub-api keeps storing floor plans with the user's own storage account.
+  assets:
+    provider: ""
+    accessKey: ""
+    secretKey: ""
 ###########################################################################
 # Administration panel for managing the Hub database (and more in future).
 # For now it's used to create, edit users for Hub.

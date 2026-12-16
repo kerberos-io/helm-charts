@@ -964,6 +964,9 @@ kerberospipeline:
 | `kerberosvault.sprite.provider` | Configuration value for `kerberosvault.sprite.provider`. | `"a-sprite-provider"` |
 | `kerberosvault.sprite.accessKey` | Access key for `kerberosvault.sprite`. | `"xxx"` |
 | `kerberosvault.sprite.secretKey` | Secret key for `kerberosvault.sprite`. | `"xxx"` |
+| `kerberosvault.assets.provider` | Provider for assets that must outlive recordings, such as site floor plans (`VAULT_ASSETS_PROVIDER`). Empty: the assets account's own provider in Vault. | `""` |
+| `kerberosvault.assets.accessKey` | Access key of the Vault account for assets, on `kerberosvault.uri` (`VAULT_ASSETS_ACCESS_KEY`). Create that account with **Unlimited** retention (uug-ai/vault#146), or Vault's cleanup deletes floor plans after the account's retention days. Empty: hub-api stores floor plans with the user's own storage account, as before. Needs a hub-api that reads it (uug-ai/hub-api#999). | `""` |
+| `kerberosvault.assets.secretKey` | Secret key of the assets account (`VAULT_ASSETS_SECRET_KEY`). Set both keys or neither; one alone stops the render. | `""` |
 | `admin.repository` | Container image repository for `admin`. | `"ghcr.io/uug-ai/admin"` |
 | `admin.pullPolicy` | Image pull policy for `admin`. | `"IfNotPresent"` |
 | `admin.tag` | Container image tag/version for `admin`. | `"v1.4.6"` |
