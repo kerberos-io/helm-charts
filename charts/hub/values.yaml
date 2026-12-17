@@ -125,6 +125,10 @@ mongodb:
   # hub-pipeline-monitor, ...) instead of the one in uri, so the Atlas query
   # profiler and currentOp show which service issued an operation.
   appNamePerService: true
+  # Name of the database the Hub services store their data in. Change it to
+  # run a second, separate Hub on the same MongoDB cluster (for example a
+  # quality environment). Every environment that shares a name shares data.
+  database: Kerberos
   # Self-hosted mongodb, you could also use the uri property above.
   host: mongodb.mongodb
   adminDatabase: admin
