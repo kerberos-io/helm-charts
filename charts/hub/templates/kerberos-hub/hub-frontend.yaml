@@ -198,6 +198,10 @@ spec:
           {{- toYaml . | nindent 8 }}
         {{- end }}
         env:
+        {{- with .Values.kerberoshub.frontend.widgets }}
+        - name: HUB_WIDGETS
+          value: {{ . | quote }}
+        {{- end }}
         - name: LOG_LEVEL
           value: "{{ .Values.kerberoshub.frontend.logLevel }}"
         - name: SSO_DOMAINS
