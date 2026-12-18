@@ -1073,6 +1073,7 @@ kerberospipeline:
 | `kerberoshub.frontend.tag` | The Docker image tag/version. | `"v1.19.80"` |
 | `kerberoshub.frontend.replicas` | The number of pods/replicas running for the Kerberos Hub frontend deployment. | `2` |
 | `kerberoshub.frontend.logLevel` | Log verbosity level for `kerberoshub.frontend`. | `"info"` |
+| `kerberoshub.frontend.widgets` | Widget library the frontend serves (`HUB_WIDGETS`): `v1` is the current interface, `v2` the new design foundation. Empty keeps the image default (`v1`). Needs a hub-frontend image that ships both builds. | `""` |
 | `kerberoshub.frontend.schema` | The protocol to serve the Kerberos Hub frontend, `'http'` or `'https'`. | `"https"` |
 | `kerberoshub.frontend.url` | The Kerberos Hub frontend ingress to access the frontend. | `"yourdomain.com"` |
 | `kerberoshub.frontend.resources.requests.memory` | Memory request for `kerberoshub.frontend`. | `"50Mi"` |

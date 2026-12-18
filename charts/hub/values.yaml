@@ -728,6 +728,10 @@ kerberoshub:
     # external/shared Service is managed elsewhere).
     serviceEnabled: true
     logLevel: "info" # possible values: trace, debug, info, warn, error
+    # Widget library the frontend serves (HUB_WIDGETS): "v1" is the current
+    # interface, "v2" the new design foundation in progress. Empty keeps the
+    # image default (v1). Needs a hub-frontend image that ships both builds.
+    widgets: ""
     schema: "https"
     url: "yourdomain.com"
     resources:
