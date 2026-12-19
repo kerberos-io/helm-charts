@@ -129,6 +129,11 @@ mongodb:
   # run a second, separate Hub on the same MongoDB cluster (for example a
   # quality environment). Every environment that shares a name shares data.
   database: Kerberos
+  # Whether the Hub services create the MongoDB indexes their queries need
+  # (MONGODB_INDEXES_ENABLED in mongodb-config, read by hub-api and the
+  # pipeline stages). Keep it on for a new installation; set it to false where
+  # the indexes are managed by hand, so no service creates or drops any.
+  indexesEnabled: true
   # Self-hosted mongodb, you could also use the uri property above.
   host: mongodb.mongodb
   adminDatabase: admin

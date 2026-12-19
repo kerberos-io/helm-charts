@@ -16,3 +16,5 @@ data:
   MONGODB_TLS_CA_FILE: {{ include "hub.mongodb.tlsCAFile" . | quote }}
   MONGODB_TLS_INSECURE_SKIP_VERIFY: "{{ .Values.mongodb.tls.insecureSkipVerify }}"
   MONGODB_DATABASE_CLOUD: {{ .Values.mongodb.database | default "Kerberos" | quote }}
+  {{- $indexes := .Values.mongodb.indexesEnabled }}
+  MONGODB_INDEXES_ENABLED: {{ if kindIs "invalid" $indexes }}"true"{{ else }}{{ $indexes | toString | quote }}{{ end }}
