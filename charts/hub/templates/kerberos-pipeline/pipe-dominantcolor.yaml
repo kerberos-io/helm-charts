@@ -62,6 +62,8 @@ spec:
         env:
         - name: LOG_LEVEL
           value: "{{ .Values.kerberospipeline.dominantColor.logLevel }}"
+        - name: SIGNED_URLS
+          value: {{ .Values.kerberospipeline.dominantColor.signedUrls | default .Values.kerberospipeline.signedUrls | default "external" | quote }}
         - name: CLOUD_PROVIDER
           value: "{{ .Values.cloudProvider }}"
         - name: QUEUE_SYSTEM

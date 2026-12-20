@@ -54,6 +54,8 @@ spec:
         env:
         - name: LOG_LEVEL
           value: "{{ .Values.kerberospipeline.sprite.logLevel }}"
+        - name: SIGNED_URLS
+          value: {{ .Values.kerberospipeline.sprite.signedUrls | default .Values.kerberospipeline.signedUrls | default "external" | quote }}
         {{ if .Values.isPrivate }}
         - name: KERBEROS_PRIVATE_CLOUD
           value: "true"

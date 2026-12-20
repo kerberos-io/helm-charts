@@ -1522,6 +1522,14 @@ kerberoshub:
 # The pipeline is orchestrated through Kafka topics or RabbitMQ queues.
 # The pipeline is a critical component of Kerberos Hub, and should be monitored closely.
 kerberospipeline:
+  # Which host the recording URLs that workers download from are signed for:
+  # "external" (default) uses the storage provider's public host from the
+  # pipeline event; "internal" makes thumbnail, sprite and dominantColor ask
+  # Vault for a URL on the provider's internal host, so downloads stay inside
+  # the cluster when the workers run next to the storage. Needs Kerberos Vault
+  # with X-Kerberos-Storage-Url-Scope support; older images ignore it.
+  # Override per worker with kerberospipeline.<worker>.signedUrls.
+  signedUrls: "external"
   event:
     deploymentAnnotations: {}
     # Example (opt-in Argo CD ordering):
