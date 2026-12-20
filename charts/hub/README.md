@@ -1352,6 +1352,8 @@ kerberospipeline:
 | `kerberospipeline.thumbnail.tag` | The Docker image tag/version. | `"v1.3.25"` |
 | `kerberospipeline.thumbnail.replicas` | Number of replicas for `kerberospipeline.thumbnail`. | `2` |
 | `kerberospipeline.thumbnail.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-thumbnail ≥ v1.3.15. | `0` |
+| `kerberospipeline.signedUrls` | Host the recording URLs that thumbnail, sprite and dominantColor download from are signed for (`SIGNED_URLS`): `external` uses the provider's public host from the pipeline event, `internal` asks Vault for a URL on the provider's internal host so downloads stay in the cluster. Needs Kerberos Vault with `X-Kerberos-Storage-Url-Scope` support; older images ignore it. | `"external"` |
+| `kerberospipeline.<worker>.signedUrls` | Per-worker override of `kerberospipeline.signedUrls` for `thumbnail`, `sprite` and `dominantColor`. | `""` (inherit) |
 | `kerberospipeline.thumbnail.rangeDownload` | Download only the fragments around the requested frame with HTTP range requests instead of the whole recording (`THUMBNAIL_RANGE_DOWNLOAD`); falls back to the whole recording when a recording has no segment index. Older images ignore it. | `false` |
 | `kerberospipeline.<worker>.extraEnv` | Extra container env for that pipeline worker, after the chart's own variables; see [Extra environment for pipeline workers](#extra-environment-for-pipeline-workers-chart-02060). | `[]` |
 | `kerberospipeline.sprite.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-sprite ≥ v1.1.21. | `0` |
