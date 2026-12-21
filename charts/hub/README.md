@@ -903,6 +903,7 @@ kerberospipeline:
 | `ingress` | The ingress being used for `kerberoshub.api.url` and `kerberoshub.frontend.url`. | `"nginx"` |
 | `mongodb.host` | MongoDB hostname (`'mongodb:27017'`) or mongodb replicas (`'mongodb-0:27017,mongodb-1:27017'`). | `"mongodb.mongodb"` |
 | `mongodb.database` | Database the Hub services store their data in. Give a second Hub on the same MongoDB cluster its own name to keep its data separate. | `"Kerberos"` |
+| `mongodb.indexesEnabled` | Whether the Hub services (hub-api and the pipeline stages) create the MongoDB indexes their queries need. Rendered as `MONGODB_INDEXES_ENABLED` in `mongodb-config`. Set `false` where the indexes are managed by hand. An `extraEnv` entry with the same name still takes precedence. | `true` |
 | `mongodb.adminDatabase` | MongoDB admin database, this is named `admin` by default. | `"admin"` |
 | `mongodb.authenticationMechanism` | MongoDB authentication mechanism (for example `SCRAM-SHA-256`). | `"SCRAM-SHA-256"` |
 | `mongodb.username` | MongoDB user account, we are using in the hub installation `'root'`. | `"yourusername"` |
