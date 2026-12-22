@@ -340,6 +340,11 @@ kerberosvault:
     provider: "an-archive-provider"
     accesskey: "xxx"
     secretkey: "xxx"
+    # Archive providers used before "provider", comma separated. Case files
+    # already in their case folder on one of them count as archived, so a
+    # move to a new archive provider does not copy every case again. The
+    # archive account must still be able to read them in Vault.
+    previousProviders: ""
   thumbnail:
     provider: "a-thumbnail-provider"
     accessKey: "xxx"
