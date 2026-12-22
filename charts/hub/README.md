@@ -959,6 +959,7 @@ kerberospipeline:
 | `kerberosvault.archive.provider` | When a task is created, the relevant recording is moved to this provider `'an-archive-provider'` | `"an-archive-provider"` |
 | `kerberosvault.archive.accesskey` | When a task is created, the relevant recording is moved to another provider, using this access key `'xxx'` | `"xxx"` |
 | `kerberosvault.archive.secretkey` | When a task is created, the relevant recording is moved to another provider, using this secret key`'xxx'` | `"xxx"` |
+| `kerberosvault.archive.previousProviders` | Archive providers used before `kerberosvault.archive.provider`, comma separated (`STORAGE_ARCHIVE_PREVIOUS_PROVIDERS`, on hub-api and the export worker). Case files already in their case folder on one of them count as archived and are signed with the archive account, so a move to a new archive provider does not copy every case again. The archive account must still be able to read them in Vault. | `""` |
 | `kerberosvault.thumbnail.provider` | Configuration value for `kerberosvault.thumbnail.provider`. | `"a-thumbnail-provider"` |
 | `kerberosvault.thumbnail.accessKey` | Access key for `kerberosvault.thumbnail`. | `"xxx"` |
 | `kerberosvault.thumbnail.secretKey` | Secret key for `kerberosvault.thumbnail`. | `"xxx"` |
