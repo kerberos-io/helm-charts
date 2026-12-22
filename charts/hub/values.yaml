@@ -1070,6 +1070,12 @@ kerberoshub:
     deleteTimeoutSeconds: "120" # Delete timeout.
     reportIncludeStats: "false" # Include richer dry-run/user summary stats.
     dryRun: "false" # Force dry-run behavior without using mode=dry-run.
+    # Applies a catalog plan's retentionDays (plan_key subscriptions) from the
+    # plan file; needs subscriptions.plans.enabled for PLANS_FILE and
+    # hub-cleanup v1.5.5 or later. Its first pass deletes everything older
+    # than the plan's limit in every catalog-plan organisation: run it with
+    # dryRun "true" first and review the report.
+    catalogRetentionEnabled: "false"
     # Erasure of the accounts and organisations whose deletion is due
     # (kerberoshub.api.accountDeletion / organisationDeletion). Every worker
     # takes any due deletion in its database: enable it in exactly one
