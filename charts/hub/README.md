@@ -902,6 +902,7 @@ kerberospipeline:
 | `global.imageRegistry` | Global container registry override used for all images. | `""` |
 | `ingress` | The ingress being used for `kerberoshub.api.url` and `kerberoshub.frontend.url`. | `"nginx"` |
 | `mongodb.host` | MongoDB hostname (`'mongodb:27017'`) or mongodb replicas (`'mongodb-0:27017,mongodb-1:27017'`). | `"mongodb.mongodb"` |
+| `mongodb.database` | Database the Hub services store their data in. Give a second Hub on the same MongoDB cluster its own name to keep its data separate. | `"Kerberos"` |
 | `mongodb.adminDatabase` | MongoDB admin database, this is named `admin` by default. | `"admin"` |
 | `mongodb.authenticationMechanism` | MongoDB authentication mechanism (for example `SCRAM-SHA-256`). | `"SCRAM-SHA-256"` |
 | `mongodb.username` | MongoDB user account, we are using in the hub installation `'root'`. | `"yourusername"` |
@@ -958,12 +959,16 @@ kerberospipeline:
 | `kerberosvault.archive.provider` | When a task is created, the relevant recording is moved to this provider `'an-archive-provider'` | `"an-archive-provider"` |
 | `kerberosvault.archive.accesskey` | When a task is created, the relevant recording is moved to another provider, using this access key `'xxx'` | `"xxx"` |
 | `kerberosvault.archive.secretkey` | When a task is created, the relevant recording is moved to another provider, using this secret key`'xxx'` | `"xxx"` |
+| `kerberosvault.archive.previousProviders` | Archive providers used before `kerberosvault.archive.provider`, comma separated (`STORAGE_ARCHIVE_PREVIOUS_PROVIDERS`, on hub-api and the export worker). Case files already in their case folder on one of them count as archived and are signed with the archive account, so a move to a new archive provider does not copy every case again. The archive account must still be able to read them in Vault. | `""` |
 | `kerberosvault.thumbnail.provider` | Configuration value for `kerberosvault.thumbnail.provider`. | `"a-thumbnail-provider"` |
 | `kerberosvault.thumbnail.accessKey` | Access key for `kerberosvault.thumbnail`. | `"xxx"` |
 | `kerberosvault.thumbnail.secretKey` | Secret key for `kerberosvault.thumbnail`. | `"xxx"` |
 | `kerberosvault.sprite.provider` | Configuration value for `kerberosvault.sprite.provider`. | `"a-sprite-provider"` |
 | `kerberosvault.sprite.accessKey` | Access key for `kerberosvault.sprite`. | `"xxx"` |
 | `kerberosvault.sprite.secretKey` | Secret key for `kerberosvault.sprite`. | `"xxx"` |
+| `kerberosvault.assets.provider` | Provider for assets that must outlive recordings, such as site floor plans (`VAULT_ASSETS_PROVIDER`). Empty: the assets account's own provider in Vault. | `""` |
+| `kerberosvault.assets.accessKey` | Access key of the Vault account for assets, on `kerberosvault.uri` (`VAULT_ASSETS_ACCESS_KEY`). Create that account with **Unlimited** retention (uug-ai/vault#146), or Vault's cleanup deletes floor plans after the account's retention days. Empty: hub-api stores floor plans with the user's own storage account, as before. Needs a hub-api that reads it (uug-ai/hub-api#999). | `""` |
+| `kerberosvault.assets.secretKey` | Secret key of the assets account (`VAULT_ASSETS_SECRET_KEY`). Set both keys or neither; one alone stops the render. | `""` |
 | `admin.repository` | Container image repository for `admin`. | `"ghcr.io/uug-ai/admin"` |
 | `admin.pullPolicy` | Image pull policy for `admin`. | `"IfNotPresent"` |
 | `admin.tag` | Container image tag/version for `admin`. | `"v1.4.6"` |
@@ -1021,6 +1026,11 @@ kerberospipeline:
 | `kerberoshub.api.resources.limits.cpu` | CPU limit for `kerberoshub.api`. | `"250m"` |
 | `kerberoshub.api.serviceMonitor.enabled` | Create a Prometheus `ServiceMonitor` for hub-api `/metrics` on the backend port (request metrics and `mongodb_client_*` command metrics). Requires `kerberoshub.api.serviceEnabled`. | `true` |
 | `kerberoshub.api.serviceMonitor.interval` | hub-api metrics scrape interval. | `"15s"` |
+| `kerberoshub.api.signinGuard.enabled` | Sign-in guard (needs hub-api with uug-ai/hub-api#933): after a few wrong tries on `/login`, `/forgot`, `/2fa/validate` or a share code, the next try waits (429 `TOO_MANY_ATTEMPTS`), longer each time. Counts per account, and per IP once `trustedProxies` or `trustedPlatform` is set. Renders `SIGNIN_GUARD_ENABLED`. | `false` |
+| `kerberoshub.api.signinGuard.perIP` | Force the guard's per-IP counting on (`true`) or off (`false`). Unset: per IP only when `trustedProxies` or `trustedPlatform` is set. Renders `SIGNIN_GUARD_PER_IP`. | unset |
+| `kerberoshub.api.trustedProxies` | Ingress addresses (IPs or CIDRs) that may name the caller's IP in `X-Forwarded-For`, for audit logs and the sign-in guard, e.g. `["10.42.0.0/16"]` on k3s. Empty: every proxy is trusted, so the caller's IP is whatever the client sent. Renders `TRUSTED_PROXIES`. | `[]` |
+| `kerberoshub.api.trustedPlatform` | A header the platform in front of hub-api sets to the caller's IP: `cloudflare`, `google-app-engine`, `flyio` or a header name. Renders `TRUSTED_PLATFORM`. | `""` |
+| `kerberoshub.api.proxyBodySize` | With `ingress: nginx`, the largest request body the API host accepts (`nginx.ingress.kubernetes.io/proxy-body-size`); bigger requests get 413. Agents upload over tus in small chunks, so this only limits single requests. Behind a proxy with its own cap, such as Cloudflare (100 MB), set it below that cap. | `"200m"` |
 | `kerberoshub.api.blockPublicMetrics` | With `ingress: nginx`, add the `hub-api-metrics-deny` Ingress so `/metrics` answers 403 on the API, legacy and admin hosts. Prometheus scrapes the Service directly and is not affected. | `true` |
 | `kerberoshub.api.serverTLS.enabled` | Enable or disable `kerberoshub.api.serverTLS`. | `false` |
 | `kerberoshub.api.serverTLS.secretName` | Kubernetes Secret name used by `kerberoshub.api.serverTLS`. | `""` |
@@ -1064,6 +1074,7 @@ kerberospipeline:
 | `kerberoshub.frontend.tag` | The Docker image tag/version. | `"v1.19.80"` |
 | `kerberoshub.frontend.replicas` | The number of pods/replicas running for the Kerberos Hub frontend deployment. | `2` |
 | `kerberoshub.frontend.logLevel` | Log verbosity level for `kerberoshub.frontend`. | `"info"` |
+| `kerberoshub.frontend.widgets` | Widget library the frontend serves (`HUB_WIDGETS`): `v1` is the current interface, `v2` the new design foundation. Empty keeps the image default (`v1`). Needs a hub-frontend image that ships both builds. | `""` |
 | `kerberoshub.frontend.schema` | The protocol to serve the Kerberos Hub frontend, `'http'` or `'https'`. | `"https"` |
 | `kerberoshub.frontend.url` | The Kerberos Hub frontend ingress to access the frontend. | `"yourdomain.com"` |
 | `kerberoshub.frontend.resources.requests.memory` | Memory request for `kerberoshub.frontend`. | `"50Mi"` |
@@ -1208,6 +1219,7 @@ kerberospipeline:
 | `kerberoshub.cleanup.deleteTimeoutSeconds` | Timeout for delete operations. | `"120"` |
 | `kerberoshub.cleanup.reportIncludeStats` | Include richer per-user dry-run summary stats. | `"false"` |
 | `kerberoshub.cleanup.dryRun` | Force dry-run behavior through env var. | `"false"` |
+| `kerberoshub.cleanup.catalogRetentionEnabled` | Applies a catalog plan's `retentionDays` (`plan_key` subscriptions) from the plan file, or the subscription's override (`CATALOG_RETENTION_ENABLED`). Needs `subscriptions.plans.enabled` and hub-cleanup v1.5.5 or later. **Its first pass deletes everything older than the plan's limit in every catalog-plan organisation:** run with `dryRun: "true"` first. | `"false"` |
 | `kerberoshub.cleanup.accountDeletion.purge.enabled` | Starts the worker in hub-cleanup that erases accounts and organisations whose deletion is due, with their recordings in storage and their Stripe subscriptions (`ACCOUNT_DELETION_PURGE_ENABLED`). It uses `kerberosvault.*`, `kerberoshub.api.stripe.privateKey` and the `audit` transport. Without it requested deletions stay locked and nothing is erased. Every worker takes any due deletion in its database, whichever deployment requested it: enable it in exactly one deployment per database. Replaces `kerberoshub.api.accountDeletion.purge`, which now stops the render when enabled. | `false` |
 | `kerberoshub.cleanup.accountDeletion.purge.dryRun` | The worker counts what it would erase, writes the counts to the deletion record and deletes nothing (`ACCOUNT_DELETION_PURGE_DRY_RUN`). `kerberoshub.cleanup.dryRun` and `mode: dry-run` imply it. | `false` |
 | `kerberoshub.cleanup.debug` | Enable extra cleanup debug logging. | `"false"` |
@@ -1342,6 +1354,8 @@ kerberospipeline:
 | `kerberospipeline.thumbnail.tag` | The Docker image tag/version. | `"v1.3.25"` |
 | `kerberospipeline.thumbnail.replicas` | Number of replicas for `kerberospipeline.thumbnail`. | `2` |
 | `kerberospipeline.thumbnail.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-thumbnail ≥ v1.3.15. | `0` |
+| `kerberospipeline.signedUrls` | Host the recording URLs that thumbnail, sprite and dominantColor download from are signed for (`SIGNED_URLS`): `external` uses the provider's public host from the pipeline event, `internal` asks Vault for a URL on the provider's internal host so downloads stay in the cluster. Needs Kerberos Vault with `X-Kerberos-Storage-Url-Scope` support; older images ignore it. | `"external"` |
+| `kerberospipeline.<worker>.signedUrls` | Per-worker override of `kerberospipeline.signedUrls` for `thumbnail`, `sprite` and `dominantColor`. | `""` (inherit) |
 | `kerberospipeline.thumbnail.rangeDownload` | Download only the fragments around the requested frame with HTTP range requests instead of the whole recording (`THUMBNAIL_RANGE_DOWNLOAD`); falls back to the whole recording when a recording has no segment index. Older images ignore it. | `false` |
 | `kerberospipeline.<worker>.extraEnv` | Extra container env for that pipeline worker, after the chart's own variables; see [Extra environment for pipeline workers](#extra-environment-for-pipeline-workers-chart-02060). | `[]` |
 | `kerberospipeline.sprite.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-sprite ≥ v1.1.21. | `0` |
@@ -1379,7 +1393,7 @@ kerberospipeline:
 | `kerberospipeline.export.tag` | Container image tag/version for `kerberospipeline.export`. | `"v1.2.23"` |
 | `kerberospipeline.export.replicas` | Number of replicas for `kerberospipeline.export`. | `2` |
 | `kerberospipeline.export.logLevel` | Log verbosity level for `kerberospipeline.export`. | `"info"` |
-| `kerberospipeline.export.archive.enabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_ENABLED`, on the export worker, hub-api and hub-pipeline-analysis). `loopEnabled` is its old name and still honoured. Switched off, hub-api publishes nothing and shows no saving state on cases, but still marks the rows it adds, so they are copied once it is switched on again. Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. hub-api needs chart 0.220.0 or later to receive the switch. | `true` |
+| `kerberospipeline.export.archive.enabled` | Copy whatever enters a case into the case folder on the archive provider as soon as it enters, separately from exports (`ARCHIVE_ENABLED`, on the export worker, hub-api and hub-pipeline-analysis). `loopEnabled` is its old name and still honoured. Switched off, hub-api publishes nothing and shows no saving state on cases, but still marks the rows it adds, so they are copied once it is switched on again. Turn off only in an emergency: case media then keeps the recordings' own retention until an export runs. hub-api needs chart 0.230.0 or later to receive the switch. | `true` |
 | `kerberospipeline.export.archive.queue` | Queue with one message per case media row to copy (`ARCHIVE_QUEUE`), set on hub-api, hub-pipeline-analysis and the export worker. | `"hub-archive-queue"` |
 | `kerberospipeline.export.archive.concurrency` | Rows each export worker pod copies at once (`ARCHIVE_CONCURRENCY`). | `4` |
 | `kerberospipeline.export.archive.sweepInterval` | How often each pod re-sends rows still pending (`ARCHIVE_SWEEP_INTERVAL`, a Go duration). | `"2m"` |
