@@ -631,12 +631,11 @@ kerberoshub:
     # Admin API's are made available for automation of Kerberos Hub.
     # To access those API's (e.g. creation of owner users), an API key needs to be provided.
     apiKey: "a-random-admin-api-key"
-    # Default retention (in days) applied to tasks that do not have an
-    # explicit `retention_days` set. New tasks created without a custom
-    # retention are stamped with this value. Set to "0" (or a negative
-    # value) to disable the default retention (tasks are kept indefinitely
-    # unless an explicit value is provided). Must match the value used by
-    # `kerberoshub.cleanup.defaultTaskRetentionDays`.
+    # Default retention (in days) for new cases: hub-api sets a case's
+    # expiry date (`expires_at`) this many days ahead when its creator picks
+    # none, and hub-cleanup purges the case, files included, once that date
+    # has passed. Set to "0" (or a negative value) to give new cases no
+    # expiry: they are kept until someone sets one.
     defaultTaskRetentionDays: "0"
     # Maximum retention (in days) allowed on a task. When a caller
     # supplies an `expires_at` (or the default retention above resolves)
@@ -1094,12 +1093,11 @@ kerberoshub:
     globalPassEnabled: "false" # Enable post-user global cleanup pass.
     globalPassIntervalHours: "0" # 0 = every cycle when enabled.
     globalPassDeleteBudget: "0" # 0 = unlimited deletes during global pass.
-    # Default retention (in days) applied to tasks without an explicit
-    # `retention_days`. Tasks older than this (anchored on `creation_date`)
-    # are deleted along with their `case_media` rows. Set to "0" (or a
-    # negative value) to keep tasks without an explicit retention forever.
-    # Tasks with `legal_hold=true` are never deleted. Must match the value
-    # used by `kerberoshub.api.defaultTaskRetentionDays`.
+    # Read only by hub-cleanup releases before case expiry
+    # (uug-ai/hub-cleanup#64), which deleted tasks older than this (anchored
+    # on `creation_date`). With case expiry, hub-cleanup purges a case once
+    # its `expires_at` has passed and keeps a case without one; set new
+    # cases' expiry with `kerberoshub.api.defaultTaskRetentionDays`.
     defaultTaskRetentionDays: "0"
     # Deployment-wide retention for audit events. This is independent from
     # recording plans, inactive-account cleanup, and the optional global pass.

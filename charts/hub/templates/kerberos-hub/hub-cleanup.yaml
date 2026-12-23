@@ -141,6 +141,17 @@ spec:
               value: "{{ .Values.kerberoshub.cleanup.auditEventRetentionDays }}"
             - name: WORKFLOW_RUN_RETENTION_DAYS
               value: "{{ .Values.kerberoshub.cleanup.workflowRunRetentionDays | default "0" }}"
+            # Case expiry: an expired case's files are deleted through Vault
+            # with the archive account (kerberosvault.archive.*). Without it
+            # hub-cleanup purges no case. The erasure uses STORAGE_URI too.
+            - name: STORAGE_URI
+              value: "{{ .Values.kerberosvault.uri }}"
+            - name: STORAGE_ARCHIVE_PROVIDER
+              value: "{{ .Values.kerberosvault.archive.provider }}"
+            - name: STORAGE_ARCHIVE_ACCESS_KEY
+              value: "{{ .Values.kerberosvault.archive.accesskey }}"
+            - name: STORAGE_ARCHIVE_SECRET_KEY
+              value: "{{ .Values.kerberosvault.archive.secretkey }}"
             # Erasure of due account and organisation deletions.
             {{- $accountPurge := ((.Values.kerberoshub.cleanup.accountDeletion | default dict).purge | default dict) }}
             - name: ACCOUNT_DELETION_PURGE_ENABLED
@@ -148,8 +159,6 @@ spec:
             - name: ACCOUNT_DELETION_PURGE_DRY_RUN
               value: {{ $accountPurge.dryRun | default false | quote }}
             {{- if $accountPurge.enabled }}
-            - name: STORAGE_URI
-              value: "{{ .Values.kerberosvault.uri }}"
             - name: STORAGE_ACCESS_KEY
               value: "{{ .Values.kerberosvault.accesskey }}"
             - name: STORAGE_SECRET_KEY
