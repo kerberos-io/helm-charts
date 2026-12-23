@@ -15,4 +15,4 @@ data:
   MONGODB_TLS: "{{ .Values.mongodb.tls.enabled }}"
   MONGODB_TLS_CA_FILE: {{ include "hub.mongodb.tlsCAFile" . | quote }}
   MONGODB_TLS_INSECURE_SKIP_VERIFY: "{{ .Values.mongodb.tls.insecureSkipVerify }}"
-  MONGODB_DATABASE_CLOUD: "Kerberos"
+  MONGODB_DATABASE_CLOUD: {{ .Values.mongodb.database | default "Kerberos" | quote }}

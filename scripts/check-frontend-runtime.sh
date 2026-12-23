@@ -64,6 +64,22 @@ for mode in all ui; do
   done
 done
 
+# The widget library is opt-in: unset renders no HUB_WIDGETS, so existing
+# deployments keep the image default (v1).
+rendered="$(helm template hub "$CHART_DIR" "${values[@]}" --set kerberoshub.frontend.demoEnabled=true)"
+if grep -q 'name: HUB_WIDGETS' <<< "$rendered"; then
+  echo "HUB_WIDGETS must not be rendered unless kerberoshub.frontend.widgets is set" >&2
+  exit 1
+fi
+rendered="$(helm template hub "$CHART_DIR" "${values[@]}" --set kerberoshub.frontend.demoEnabled=true \
+  --set kerberoshub.frontend.widgets=v2)"
+for name in hub-frontend hub-frontend-demo; do
+  deployment="$(resource Deployment "$name" <<< "$rendered")"
+  assert_contains "$deployment" 'name: HUB_WIDGETS$'
+  assert_contains "$deployment" 'value: "v2"$'
+done
+echo "OK: frontend widgets setting"
+
 if [[ "${CLUSTER_SMOKE:-false}" == true ]]; then
   namespace=frontend-runtime-test
   kubectl create namespace "$namespace"
