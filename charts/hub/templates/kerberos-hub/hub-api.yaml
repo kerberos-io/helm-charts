@@ -684,6 +684,10 @@ spec:
             # copied to this storage provider, using the specific account credentials, for deletion/retention.
             - name: STORAGE_ARCHIVE_PROVIDER
               value: "{{ .Values.kerberosvault.archive.provider }}"
+            # Earlier archive providers (comma separated): a file in its case's folder
+            # on one of them still counts as archived after a move to a new provider.
+            - name: STORAGE_ARCHIVE_PREVIOUS_PROVIDERS
+              value: "{{ .Values.kerberosvault.archive.previousProviders | default "" }}"
             - name: STORAGE_ARCHIVE_ACCESS_KEY
               value: "{{ .Values.kerberosvault.archive.accesskey }}"
             - name: STORAGE_ARCHIVE_SECRET_KEY

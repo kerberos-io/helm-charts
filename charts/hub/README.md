@@ -902,6 +902,7 @@ kerberospipeline:
 | `global.imageRegistry` | Global container registry override used for all images. | `""` |
 | `ingress` | The ingress being used for `kerberoshub.api.url` and `kerberoshub.frontend.url`. | `"nginx"` |
 | `mongodb.host` | MongoDB hostname (`'mongodb:27017'`) or mongodb replicas (`'mongodb-0:27017,mongodb-1:27017'`). | `"mongodb.mongodb"` |
+| `mongodb.database` | Database the Hub services store their data in. Give a second Hub on the same MongoDB cluster its own name to keep its data separate. | `"Kerberos"` |
 | `mongodb.adminDatabase` | MongoDB admin database, this is named `admin` by default. | `"admin"` |
 | `mongodb.authenticationMechanism` | MongoDB authentication mechanism (for example `SCRAM-SHA-256`). | `"SCRAM-SHA-256"` |
 | `mongodb.username` | MongoDB user account, we are using in the hub installation `'root'`. | `"yourusername"` |
@@ -958,6 +959,7 @@ kerberospipeline:
 | `kerberosvault.archive.provider` | When a task is created, the relevant recording is moved to this provider `'an-archive-provider'` | `"an-archive-provider"` |
 | `kerberosvault.archive.accesskey` | When a task is created, the relevant recording is moved to another provider, using this access key `'xxx'` | `"xxx"` |
 | `kerberosvault.archive.secretkey` | When a task is created, the relevant recording is moved to another provider, using this secret key`'xxx'` | `"xxx"` |
+| `kerberosvault.archive.previousProviders` | Archive providers used before `kerberosvault.archive.provider`, comma separated (`STORAGE_ARCHIVE_PREVIOUS_PROVIDERS`, on hub-api and the export worker). Case files already in their case folder on one of them count as archived and are signed with the archive account, so a move to a new archive provider does not copy every case again. The archive account must still be able to read them in Vault. | `""` |
 | `kerberosvault.thumbnail.provider` | Configuration value for `kerberosvault.thumbnail.provider`. | `"a-thumbnail-provider"` |
 | `kerberosvault.thumbnail.accessKey` | Access key for `kerberosvault.thumbnail`. | `"xxx"` |
 | `kerberosvault.thumbnail.secretKey` | Secret key for `kerberosvault.thumbnail`. | `"xxx"` |
@@ -1073,6 +1075,7 @@ kerberospipeline:
 | `kerberoshub.frontend.tag` | The Docker image tag/version. | `"v1.19.80"` |
 | `kerberoshub.frontend.replicas` | The number of pods/replicas running for the Kerberos Hub frontend deployment. | `2` |
 | `kerberoshub.frontend.logLevel` | Log verbosity level for `kerberoshub.frontend`. | `"info"` |
+| `kerberoshub.frontend.widgets` | Widget library the frontend serves (`HUB_WIDGETS`): `v1` is the current interface, `v2` the new design foundation. Empty keeps the image default (`v1`). Needs a hub-frontend image that ships both builds. | `""` |
 | `kerberoshub.frontend.schema` | The protocol to serve the Kerberos Hub frontend, `'http'` or `'https'`. | `"https"` |
 | `kerberoshub.frontend.url` | The Kerberos Hub frontend ingress to access the frontend. | `"yourdomain.com"` |
 | `kerberoshub.frontend.resources.requests.memory` | Memory request for `kerberoshub.frontend`. | `"50Mi"` |
@@ -1217,6 +1220,7 @@ kerberospipeline:
 | `kerberoshub.cleanup.deleteTimeoutSeconds` | Timeout for delete operations. | `"120"` |
 | `kerberoshub.cleanup.reportIncludeStats` | Include richer per-user dry-run summary stats. | `"false"` |
 | `kerberoshub.cleanup.dryRun` | Force dry-run behavior through env var. | `"false"` |
+| `kerberoshub.cleanup.catalogRetentionEnabled` | Applies a catalog plan's `retentionDays` (`plan_key` subscriptions) from the plan file, or the subscription's override (`CATALOG_RETENTION_ENABLED`). Needs `subscriptions.plans.enabled` and hub-cleanup v1.5.5 or later. **Its first pass deletes everything older than the plan's limit in every catalog-plan organisation:** run with `dryRun: "true"` first. | `"false"` |
 | `kerberoshub.cleanup.accountDeletion.purge.enabled` | Starts the worker in hub-cleanup that erases accounts and organisations whose deletion is due, with their recordings in storage and their Stripe subscriptions (`ACCOUNT_DELETION_PURGE_ENABLED`). It uses `kerberosvault.*`, `kerberoshub.api.stripe.privateKey` and the `audit` transport. Without it requested deletions stay locked and nothing is erased. Every worker takes any due deletion in its database, whichever deployment requested it: enable it in exactly one deployment per database. Replaces `kerberoshub.api.accountDeletion.purge`, which now stops the render when enabled. | `false` |
 | `kerberoshub.cleanup.accountDeletion.purge.dryRun` | The worker counts what it would erase, writes the counts to the deletion record and deletes nothing (`ACCOUNT_DELETION_PURGE_DRY_RUN`). `kerberoshub.cleanup.dryRun` and `mode: dry-run` imply it. | `false` |
 | `kerberoshub.cleanup.debug` | Enable extra cleanup debug logging. | `"false"` |
@@ -1351,6 +1355,8 @@ kerberospipeline:
 | `kerberospipeline.thumbnail.tag` | The Docker image tag/version. | `"v1.3.25"` |
 | `kerberospipeline.thumbnail.replicas` | Number of replicas for `kerberospipeline.thumbnail`. | `2` |
 | `kerberospipeline.thumbnail.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-thumbnail ≥ v1.3.15. | `0` |
+| `kerberospipeline.signedUrls` | Host the recording URLs that thumbnail, sprite and dominantColor download from are signed for (`SIGNED_URLS`): `external` uses the provider's public host from the pipeline event, `internal` asks Vault for a URL on the provider's internal host so downloads stay in the cluster. Needs Kerberos Vault with `X-Kerberos-Storage-Url-Scope` support; older images ignore it. | `"external"` |
+| `kerberospipeline.<worker>.signedUrls` | Per-worker override of `kerberospipeline.signedUrls` for `thumbnail`, `sprite` and `dominantColor`. | `""` (inherit) |
 | `kerberospipeline.thumbnail.rangeDownload` | Download only the fragments around the requested frame with HTTP range requests instead of the whole recording (`THUMBNAIL_RANGE_DOWNLOAD`); falls back to the whole recording when a recording has no segment index. Older images ignore it. | `false` |
 | `kerberospipeline.<worker>.extraEnv` | Extra container env for that pipeline worker, after the chart's own variables; see [Extra environment for pipeline workers](#extra-environment-for-pipeline-workers-chart-02060). | `[]` |
 | `kerberospipeline.sprite.prefetchCount` | Max unacknowledged RabbitMQ messages per pod (`RABBITMQ_PREFETCH_COUNT`); `0` keeps the service default of 5. Requires hub-pipeline-sprite ≥ v1.1.21. | `0` |

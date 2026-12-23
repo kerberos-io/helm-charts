@@ -125,6 +125,8 @@ spec:
               value: "{{ .Values.kerberoshub.cleanup.reportIncludeStats }}"
             - name: DRY_RUN
               value: "{{ .Values.kerberoshub.cleanup.dryRun }}"
+            - name: CATALOG_RETENTION_ENABLED
+              value: "{{ .Values.kerberoshub.cleanup.catalogRetentionEnabled | default "false" }}"
             - name: DEBUG
               value: "{{ .Values.kerberoshub.cleanup.debug }}"
             - name: GLOBAL_PASS_ENABLED
