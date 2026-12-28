@@ -93,6 +93,24 @@ spec:
               value: "{{ .Values.kerberoshub.monitordevice.logLevel }}"
             - name: DEVICE_SCAN_INTERVAL_SECONDS
               value: "{{ .Values.kerberoshub.monitordevice.scanIntervalSeconds | default 60 }}"
+            # Audits devices that went offline (device.went_offline).
+            {{- $audit := and .Values.audit.enabled (.Values.kerberoshub.monitordevice.audit | default dict).enabled }}
+            - name: AUDIT_ENABLED
+              value: {{ $audit | default false | quote }}
+            {{- if $audit }}
+            - name: AUDIT_QUEUE
+              value: {{ .Values.audit.intake.queue | quote }}
+            - name: AUDIT_DEADLETTER_QUEUE
+              value: {{ .Values.audit.intake.deadletterQueue | quote }}
+            - name: RABBITMQ_HOST
+              value: "{{ .Values.rabbitmq.host }}"
+            - name: RABBITMQ_EXCHANGE
+              value: "{{ .Values.rabbitmq.exchange }}"
+            - name: RABBITMQ_USERNAME
+              value: "{{ .Values.rabbitmq.username }}"
+            - name: RABBITMQ_PASSWORD
+              value: "{{ .Values.rabbitmq.password }}"
+            {{- end }}
             - name: READ_ONLY
               value: "{{ .Values.readonly }}"
             # Mail settings
