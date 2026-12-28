@@ -1498,6 +1498,11 @@ kerberoshub:
     # v1.4.10+ holds a change 20 seconds (DEVICE_GROUPING_HOLD_SECONDS) to collect
     # other cameras that change at the same time; older releases hold one scan.
     scanIntervalSeconds: 60
+    # Record an audit event when a device goes offline, when audit.enabled is on.
+    # Needs a hub-monitor-device release that supports AUDIT_ENABLED; older
+    # images ignore it.
+    audit:
+      enabled: true
     # Service and Prometheus ServiceMonitor for /metrics on port 8080 (scan
     # counters and mongodb_client_* command metrics). Enable only with a
     # hub-monitor-device release that serves /metrics; older images leave the
